@@ -11,7 +11,7 @@ using TicketSistemApp.Services;
 
 namespace TicketSistemApp.ViewModels;
 
-public enum AppPage { Login, Register, Dashboard, Users, Department, Statistics, Assets, Settings, Employee }
+public enum AppPage { Login, Register, Dashboard, Users, Assets, Department, Statistics, Roles, Settings, Employee }
 
 public class DepartmentStat
 {
@@ -39,6 +39,7 @@ public partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<CompanyAsset> AvailableAssets { get; } = [];
     public ObservableCollection<CompanyAsset> AssetsList { get; } = [];
     public ObservableCollection<CompanyAsset> FilteredAssetsList { get; } = [];
+    public ObservableCollection<CustomRole> RolesList { get; } = [];
     public ObservableCollection<DepartmentStat> DepartmentStats { get; } = [];
     public ObservableCollection<User> DepartmentUsers { get; } = [];
     public ObservableCollection<AdminMonthlyStatistic> MonthlyAgentStats { get; } = [];
@@ -89,6 +90,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private User? selectedUser;
     [ObservableProperty] private string userSearchText = string.Empty;
     [ObservableProperty] private UserRole selectedUserRole;
+    [ObservableProperty] private CustomRole? selectedUserCustomRole;
     [ObservableProperty] private string selectedUserDepartment = "IT";
     [ObservableProperty] private string editPersonalIdNumber = string.Empty;
     [ObservableProperty] private string editContractNumber = string.Empty;
@@ -114,6 +116,23 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private int availableAssetsCount;
     [ObservableProperty] private int assignedAssetsCount;
 
+    // Dedicated Role & Permissions (RBAC) Management Properties
+    [ObservableProperty] private CustomRole? selectedRole;
+    [ObservableProperty] private string editRoleName = string.Empty;
+    [ObservableProperty] private string editRoleDescription = string.Empty;
+    [ObservableProperty] private bool permCanViewAllTickets;
+    [ObservableProperty] private bool permCanClaimAndEditTickets;
+    [ObservableProperty] private bool permCanAddWorkLogs;
+    [ObservableProperty] private bool permCanPostComments;
+    [ObservableProperty] private bool permCanManageAssets;
+    [ObservableProperty] private bool permCanManageUsers;
+    [ObservableProperty] private bool permCanViewDepartments;
+    [ObservableProperty] private bool permCanViewReports;
+    [ObservableProperty] private bool permCanManageRoles;
+    [ObservableProperty] private bool permCanDeleteRecords;
+    [ObservableProperty] private string newRoleName = string.Empty;
+    [ObservableProperty] private string newRoleDescription = string.Empty;
+
     // Departments
     [ObservableProperty] private string selectedDepartment = "IT";
     [ObservableProperty] private DepartmentStat? selectedDepartmentStat;
@@ -135,15 +154,25 @@ public partial class MainWindowViewModel : ObservableObject
     public bool IsRegisterPage => CurrentPage == AppPage.Register;
     public bool IsDashboardPage => CurrentPage == AppPage.Dashboard;
     public bool IsUsersPage => CurrentPage == AppPage.Users;
+    public bool IsAssetsPage => CurrentPage == AppPage.Assets;
     public bool IsDepartmentPage => CurrentPage == AppPage.Department;
     public bool IsStatisticsPage => CurrentPage == AppPage.Statistics;
-    public bool IsAssetsPage => CurrentPage == AppPage.Assets;
+    public bool IsRolesPage => CurrentPage == AppPage.Roles;
     public bool IsSettingsPage => CurrentPage == AppPage.Settings;
     public bool IsEmployeePage => CurrentPage == AppPage.Employee;
 
-    public bool IsSuperAdmin => CurrentUser?.Role == UserRole.SuperAdmin;
-    public bool CanWorkTickets => CurrentUser?.Role is UserRole.Agent or UserRole.SuperAdmin;
-    public bool IsEmployee => CurrentUser?.Role == UserRole.Employee;
+    // Granular User Permission Getters
+    public bool IsSuperAdmin => CurrentUser?.Role == UserRole.SuperAdmin || (CurrentUser?.CanManageRoles ?? false);
+    public bool CanWorkTickets => CurrentUser?.CanClaimAndEditTickets ?? false;
+    public bool CanViewAllTickets => CurrentUser?.CanViewAllTickets ?? false;
+    public bool CanAddWorkLogs => CurrentUser?.CanAddWorkLogs ?? false;
+    public bool CanManageAssets => CurrentUser?.CanManageAssets ?? false;
+    public bool CanManageUsers => CurrentUser?.CanManageUsers ?? false;
+    public bool CanViewDepartments => CurrentUser?.CanViewDepartments ?? false;
+    public bool CanViewReports => CurrentUser?.CanViewReports ?? false;
+    public bool CanManageRoles => CurrentUser?.CanManageRoles ?? false;
+    public bool CanDeleteRecords => CurrentUser?.CanDeleteRecords ?? false;
+    public bool IsEmployee => !CanViewAllTickets && !CanWorkTickets;
 
     public bool IsTicketReadOnly => SelectedTicket?.IsReadOnly ?? false;
     public bool CanEditSelectedTicket => CanWorkTickets && !IsTicketReadOnly;
@@ -154,9 +183,10 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsRegisterPage));
         OnPropertyChanged(nameof(IsDashboardPage));
         OnPropertyChanged(nameof(IsUsersPage)); 
+        OnPropertyChanged(nameof(IsAssetsPage));
         OnPropertyChanged(nameof(IsDepartmentPage));
         OnPropertyChanged(nameof(IsStatisticsPage));
-        OnPropertyChanged(nameof(IsAssetsPage));
+        OnPropertyChanged(nameof(IsRolesPage));
         OnPropertyChanged(nameof(IsSettingsPage));
         OnPropertyChanged(nameof(IsEmployeePage));
     }
@@ -165,6 +195,14 @@ public partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsSuperAdmin));
         OnPropertyChanged(nameof(CanWorkTickets));
+        OnPropertyChanged(nameof(CanViewAllTickets));
+        OnPropertyChanged(nameof(CanAddWorkLogs));
+        OnPropertyChanged(nameof(CanManageAssets));
+        OnPropertyChanged(nameof(CanManageUsers));
+        OnPropertyChanged(nameof(CanViewDepartments));
+        OnPropertyChanged(nameof(CanViewReports));
+        OnPropertyChanged(nameof(CanManageRoles));
+        OnPropertyChanged(nameof(CanDeleteRecords));
         OnPropertyChanged(nameof(IsEmployee));
     }
 
@@ -205,10 +243,11 @@ public partial class MainWindowViewModel : ObservableObject
         if (value is null) return;
         SelectedUserRole = value.Role; 
         SelectedUserDepartment = value.Department;
+        SelectedUserCustomRole = RolesList.FirstOrDefault(r => r.Id == value.CustomRoleId);
         EditPersonalIdNumber = value.PersonalIdNumber;
         EditContractNumber = value.ContractNumber;
 
-        if (CanWorkTickets)
+        if (CanWorkTickets || CanManageUsers)
         {
             _ = LoadSelectedUserInsightsAsync(value.Id);
         }
@@ -225,6 +264,23 @@ public partial class MainWindowViewModel : ObservableObject
         {
             SelectedAssetAssignee = Users.FirstOrDefault(u => u.Id == value.AssignedUserId);
         }
+    }
+
+    partial void OnSelectedRoleChanged(CustomRole? value)
+    {
+        if (value is null) return;
+        EditRoleName = value.Name;
+        EditRoleDescription = value.Description;
+        PermCanViewAllTickets = value.CanViewAllTickets;
+        PermCanClaimAndEditTickets = value.CanClaimAndEditTickets;
+        PermCanAddWorkLogs = value.CanAddWorkLogs;
+        PermCanPostComments = value.CanPostComments;
+        PermCanManageAssets = value.CanManageAssets;
+        PermCanManageUsers = value.CanManageUsers;
+        PermCanViewDepartments = value.CanViewDepartments;
+        PermCanViewReports = value.CanViewReports;
+        PermCanManageRoles = value.CanManageRoles;
+        PermCanDeleteRecords = value.CanDeleteRecords;
     }
 
     partial void OnUserSearchTextChanged(string value) => FilterUsers();
@@ -289,7 +345,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        var user = await _db.Users.SingleOrDefaultAsync(u => u.Email.ToLower() == email);
+        var user = await _db.Users.Include(u => u.CustomRole).SingleOrDefaultAsync(u => u.Email.ToLower() == email);
         if (user is null || !PasswordHasher.Verify(LoginPassword, user.PasswordHash)) 
         { 
             AuthMessage = "Email ili lozinka nisu ispravni."; 
@@ -309,17 +365,19 @@ public partial class MainWindowViewModel : ObservableObject
         CurrentUser = user; 
         LoginPassword = string.Empty; 
         
-        if (user.Role == UserRole.Employee)
-        {
-            CurrentPage = AppPage.Employee;
-        }
-        else
+        await LoadRolesAsync();
+        await LoadUsersCacheAsync();
+
+        if (user.CanViewAllTickets || user.CanWorkTickets || user.CanManageUsers)
         {
             CurrentPage = AppPage.Dashboard;
         }
+        else
+        {
+            CurrentPage = AppPage.Employee;
+        }
 
         await LoadTicketsAsync();
-        await LoadUsersCacheAsync();
     }
 
     [RelayCommand]
@@ -337,6 +395,8 @@ public partial class MainWindowViewModel : ObservableObject
             return; 
         }
 
+        var employeeRole = await _db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "Employee");
+
         _db.Users.Add(new User 
         { 
             FullName = RegisterName.Trim(), 
@@ -344,7 +404,8 @@ public partial class MainWindowViewModel : ObservableObject
             PasswordHash = PasswordHasher.Hash(RegisterPassword), 
             Department = RegisterDepartment, 
             IsApproved = false, 
-            Role = UserRole.Employee 
+            Role = UserRole.Employee,
+            CustomRoleId = employeeRole?.Id
         });
 
         await _db.SaveChangesAsync();
@@ -360,6 +421,7 @@ public partial class MainWindowViewModel : ObservableObject
         SelectedTicket = null;
         SelectedEmployeeTicket = null;
         SelectedAsset = null;
+        SelectedRole = null;
         Tickets.Clear(); 
         SelectedTicketComments.Clear();
         SelectedTicketWorkLogs.Clear();
@@ -377,15 +439,16 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] 
     private async Task ShowUsersAsync() 
     { 
-        if (!IsSuperAdmin) return; 
+        if (!CanManageUsers) return; 
         CurrentPage = AppPage.Users; 
+        await LoadRolesAsync();
         await LoadUsersAsync(); 
     }
 
     [RelayCommand] 
     private async Task ShowDepartmentAsync() 
     { 
-        if (!IsSuperAdmin) return; 
+        if (!CanViewDepartments) return; 
         CurrentPage = AppPage.Department; 
         await LoadDepartmentOverviewAsync(); 
     }
@@ -393,6 +456,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] 
     private async Task ShowStatisticsAsync() 
     { 
+        if (!CanViewReports) return;
         CurrentPage = AppPage.Statistics; 
         await LoadAnalyticsAsync(); 
     }
@@ -400,9 +464,17 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] 
     private async Task ShowAssetsAsync() 
     { 
-        if (!CanWorkTickets) return; 
+        if (!CanManageAssets) return; 
         CurrentPage = AppPage.Assets; 
         await LoadAssetsAsync(); 
+    }
+
+    [RelayCommand] 
+    private async Task ShowRolesAsync() 
+    { 
+        if (!CanManageRoles) return; 
+        CurrentPage = AppPage.Roles; 
+        await LoadRolesAsync(); 
     }
 
     [RelayCommand] 
@@ -426,7 +498,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private async Task LoadUsersCacheAsync()
     {
-        var users = await _db.Users.OrderBy(u => u.FullName).ToListAsync();
+        var users = await _db.Users.Include(u => u.CustomRole).OrderBy(u => u.FullName).ToListAsync();
         Users.Clear();
         foreach (var u in users) Users.Add(u);
     }
@@ -442,7 +514,7 @@ public partial class MainWindowViewModel : ObservableObject
             .Include(t => t.Asset)
             .OrderByDescending(t => t.CreatedAtUtc);
 
-        if (CurrentUser.Role == UserRole.Employee) 
+        if (!CanViewAllTickets) 
             query = query.Where(t => t.CreatedByUserId == CurrentUser.Id);
 
         if (!string.IsNullOrWhiteSpace(SearchText)) 
@@ -462,7 +534,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         // Stats calculation
         var allStatsQuery = _db.Tickets.AsQueryable();
-        if (CurrentUser.Role == UserRole.Employee)
+        if (!CanViewAllTickets)
             allStatsQuery = allStatsQuery.Where(t => t.CreatedByUserId == CurrentUser.Id);
 
         var allRows = await allStatsQuery.AsNoTracking().ToListAsync();
@@ -509,14 +581,14 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (!CanWorkTickets || SelectedTicket is null || CurrentUser is null || IsTicketReadOnly) 
         { 
-            FeedbackMessage = "Ovaj tiket se više ne može mijenjati jer je završen ili nemate ovlasti."; 
+            FeedbackMessage = "Ovaj tiket se više ne može mijenjati ili nemate ovlasti za rad sa tiketima."; 
             return; 
         }
 
         var ticket = await _db.Tickets.FindAsync(SelectedTicket.Id); 
         if (ticket is null) return;
 
-        if (ticket.AssignedAgentId is not null && ticket.AssignedAgentId != CurrentUser.Id && !IsSuperAdmin) 
+        if (ticket.AssignedAgentId is not null && ticket.AssignedAgentId != CurrentUser.Id && !CanManageRoles) 
         { 
             FeedbackMessage = "Tiket je već preuzeo drugi agent."; 
             return; 
@@ -578,9 +650,9 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task AddWorkLogAsync()
     {
-        if (!CanWorkTickets || SelectedTicket is null || CurrentUser is null || IsTicketReadOnly) 
+        if (!CanAddWorkLogs || SelectedTicket is null || CurrentUser is null || IsTicketReadOnly) 
         { 
-            FeedbackMessage = "Ne možete dodavati radne zapise na riješene ili zatvorene tikete."; 
+            FeedbackMessage = "Nemate permisiju za unos radnih zapisa (WorkLog) ili je tiket završen."; 
             return; 
         }
         if (string.IsNullOrWhiteSpace(WorkDescription)) 
@@ -698,7 +770,13 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadUsersAsync()
     {
-        var users = await _db.Users.Include(u => u.Assets).OrderBy(u => u.IsApproved).ThenBy(u => u.FullName).ToListAsync();
+        var users = await _db.Users
+            .Include(u => u.Assets)
+            .Include(u => u.CustomRole)
+            .OrderBy(u => u.IsApproved)
+            .ThenBy(u => u.FullName)
+            .ToListAsync();
+
         Users.Clear(); 
         foreach (var user in users) Users.Add(user);
         FilterUsers();
@@ -720,6 +798,7 @@ public partial class MainWindowViewModel : ObservableObject
             u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             u.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             u.Department.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            u.RoleName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             u.PersonalIdNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             u.ContractNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             u.Assets.Any(a => a.AssetTag.Contains(term, StringComparison.OrdinalIgnoreCase)));
@@ -751,7 +830,7 @@ public partial class MainWindowViewModel : ObservableObject
             : $"Preporuka sistema: problem '{repeated[0].First().Title}' se ponovio {repeated[0].Count()} puta. Provjerite hardversku ispravnost opreme ili zakažite edukaciju korisnika.";
     }
 
-    // ==================== DEDICATED ASSET MANAGEMENT LOGIC ====================
+    // ==================== ASSETS MANAGEMENT ====================
     [RelayCommand]
     public async Task LoadAssetsAsync()
     {
@@ -883,7 +962,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     public async Task DeleteSelectedAssetAsync()
     {
-        if (!IsSuperAdmin || SelectedAsset is null) return;
+        if (!CanDeleteRecords || SelectedAsset is null) return;
 
         var asset = await _db.CompanyAssets.FindAsync(SelectedAsset.Id);
         if (asset is null) return;
@@ -894,6 +973,140 @@ public partial class MainWindowViewModel : ObservableObject
         FeedbackMessage = $"Oprema '{asset.AssetTag}' je obrisana iz sistema.";
         SelectedAsset = null;
         await LoadAssetsAsync();
+    }
+
+    // ==================== DYNAMIC ROLES & PERMISSIONS (RBAC) ====================
+    [RelayCommand]
+    public async Task LoadRolesAsync()
+    {
+        var roles = await _db.CustomRoles
+            .Include(r => r.Users)
+            .OrderBy(r => !r.IsSystemRole)
+            .ThenBy(r => r.Name)
+            .ToListAsync();
+
+        RolesList.Clear();
+        foreach (var r in roles) RolesList.Add(r);
+
+        SelectedRole ??= RolesList.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    public async Task CreateRoleAsync()
+    {
+        if (!CanManageRoles) return;
+        if (string.IsNullOrWhiteSpace(NewRoleName))
+        {
+            FeedbackMessage = "Unesite naziv za novu ulogu (npr. 'Junior Admin', 'Oprema Menadžer').";
+            return;
+        }
+
+        var name = NewRoleName.Trim();
+        if (await _db.CustomRoles.AnyAsync(r => r.Name.ToLower() == name.ToLower()))
+        {
+            FeedbackMessage = $"Uloga s nazivom '{name}' već postoji.";
+            return;
+        }
+
+        var role = new CustomRole
+        {
+            Name = name,
+            Description = string.IsNullOrWhiteSpace(NewRoleDescription) ? "Korisnički kreirana uloga sa specifičnim ovlastima." : NewRoleDescription.Trim(),
+            IsSystemRole = false,
+            CanViewAllTickets = true,
+            CanClaimAndEditTickets = false,
+            CanAddWorkLogs = false,
+            CanPostComments = true,
+            CanManageAssets = false,
+            CanManageUsers = false,
+            CanViewDepartments = false,
+            CanViewReports = false,
+            CanManageRoles = false,
+            CanDeleteRecords = false
+        };
+
+        _db.CustomRoles.Add(role);
+        await _db.SaveChangesAsync();
+
+        NewRoleName = string.Empty;
+        NewRoleDescription = string.Empty;
+        FeedbackMessage = $"Nova uloga '{role.Name}' je kreirana! Označite kvačicama permisije i sačuvajte.";
+        await LoadRolesAsync();
+        SelectedRole = role;
+    }
+
+    [RelayCommand]
+    public async Task SaveRolePermissionsAsync()
+    {
+        if (!CanManageRoles || SelectedRole is null) return;
+
+        var role = await _db.CustomRoles.FindAsync(SelectedRole.Id);
+        if (role is null) return;
+
+        if (!role.IsSystemRole && !string.IsNullOrWhiteSpace(EditRoleName))
+        {
+            role.Name = EditRoleName.Trim();
+        }
+
+        role.Description = EditRoleDescription.Trim();
+        role.CanViewAllTickets = PermCanViewAllTickets;
+        role.CanClaimAndEditTickets = PermCanClaimAndEditTickets;
+        role.CanAddWorkLogs = PermCanAddWorkLogs;
+        role.CanPostComments = PermCanPostComments;
+        role.CanManageAssets = PermCanManageAssets;
+        role.CanManageUsers = PermCanManageUsers;
+        role.CanViewDepartments = PermCanViewDepartments;
+        role.CanViewReports = PermCanViewReports;
+        role.CanManageRoles = PermCanManageRoles;
+        role.CanDeleteRecords = PermCanDeleteRecords;
+
+        await _db.SaveChangesAsync();
+        FeedbackMessage = $"Permisije za ulogu '{role.Name}' su uspješno ažurirane na osnovu kvačica!";
+        
+        // Osvježi i trenutnog korisnika ako je u toj ulozi
+        if (CurrentUser?.CustomRoleId == role.Id)
+        {
+            CurrentUser.CustomRole = role;
+            OnPropertyChanged(nameof(CanWorkTickets));
+            OnPropertyChanged(nameof(CanViewAllTickets));
+            OnPropertyChanged(nameof(CanAddWorkLogs));
+            OnPropertyChanged(nameof(CanManageAssets));
+            OnPropertyChanged(nameof(CanManageUsers));
+            OnPropertyChanged(nameof(CanViewDepartments));
+            OnPropertyChanged(nameof(CanViewReports));
+            OnPropertyChanged(nameof(CanManageRoles));
+            OnPropertyChanged(nameof(CanDeleteRecords));
+        }
+
+        await LoadRolesAsync();
+    }
+
+    [RelayCommand]
+    public async Task DeleteRoleAsync()
+    {
+        if (!CanManageRoles || SelectedRole is null) return;
+
+        if (SelectedRole.IsSystemRole)
+        {
+            FeedbackMessage = "Sistemske uloge (SuperAdmin, Employee) se ne mogu obrisati.";
+            return;
+        }
+
+        var role = await _db.CustomRoles.Include(r => r.Users).FirstOrDefaultAsync(r => r.Id == SelectedRole.Id);
+        if (role is null) return;
+
+        if (role.Users.Count > 0)
+        {
+            FeedbackMessage = $"Ulogu '{role.Name}' koristi {role.Users.Count} korisnika. Prvo im promijenite ulogu.";
+            return;
+        }
+
+        _db.CustomRoles.Remove(role);
+        await _db.SaveChangesAsync();
+
+        FeedbackMessage = $"Uloga '{role.Name}' je obrisana.";
+        SelectedRole = null;
+        await LoadRolesAsync();
     }
 
     private async Task LoadAnalyticsAsync()
@@ -933,25 +1146,26 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveUserAccessAsync()
     {
-        if (!IsSuperAdmin || SelectedUser is null) return;
+        if (!CanManageUsers || SelectedUser is null) return;
         var user = await _db.Users.FindAsync(SelectedUser.Id); 
         if (user is null) return;
 
         user.IsApproved = true; 
         user.Role = SelectedUserRole; 
+        user.CustomRoleId = SelectedUserCustomRole?.Id;
         user.Department = SelectedUserDepartment;
         user.PersonalIdNumber = EditPersonalIdNumber?.Trim() ?? string.Empty;
         user.ContractNumber = EditContractNumber?.Trim() ?? string.Empty;
 
         await _db.SaveChangesAsync(); 
         await LoadUsersAsync(); 
-        FeedbackMessage = $"Profil korisnika '{user.FullName}' je uspješno ažuriran i odobren.";
+        FeedbackMessage = $"Profil korisnika '{user.FullName}' je ažuriran (Uloga: {SelectedUserCustomRole?.Name ?? user.Role.ToString()}).";
     }
 
     [RelayCommand]
     private async Task ToggleUserActiveAsync()
     {
-        if (!IsSuperAdmin || SelectedUser is null || SelectedUser.Id == CurrentUser?.Id) return;
+        if (!CanManageUsers || SelectedUser is null || SelectedUser.Id == CurrentUser?.Id) return;
         var user = await _db.Users.FindAsync(SelectedUser.Id); 
         if (user is null) return;
 
@@ -964,7 +1178,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task DeleteUserAsync()
     {
-        if (!IsSuperAdmin || SelectedUser is null || SelectedUser.Id == CurrentUser?.Id) return;
+        if (!CanDeleteRecords || SelectedUser is null || SelectedUser.Id == CurrentUser?.Id) return;
         var user = await _db.Users.Include(u => u.CreatedTickets).FirstOrDefaultAsync(u => u.Id == SelectedUser.Id);
         if (user is null) return;
 
@@ -986,7 +1200,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task AssignAssetAsync()
     {
-        if (!IsSuperAdmin || SelectedUser is null || SelectedAssetToAdd is null) return;
+        if (!CanManageAssets || SelectedUser is null || SelectedAssetToAdd is null) return;
         var asset = await _db.CompanyAssets.FindAsync(SelectedAssetToAdd.Id);
         if (asset is null) return;
 
@@ -1000,7 +1214,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task UnassignAssetAsync(CompanyAsset? asset)
     {
-        if (!IsSuperAdmin || asset is null || SelectedUser is null) return;
+        if (!CanManageAssets || asset is null || SelectedUser is null) return;
         var dbAsset = await _db.CompanyAssets.FindAsync(asset.Id);
         if (dbAsset is null) return;
 
@@ -1014,7 +1228,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task AddNewAssetAsync()
     {
-        if (!IsSuperAdmin || string.IsNullOrWhiteSpace(NewAssetTag) || string.IsNullOrWhiteSpace(NewAssetName)) return;
+        if (!CanManageAssets || string.IsNullOrWhiteSpace(NewAssetTag) || string.IsNullOrWhiteSpace(NewAssetName)) return;
 
         var existing = await _db.CompanyAssets.AnyAsync(a => a.AssetTag.ToLower() == NewAssetTag.Trim().ToLower());
         if (existing)
@@ -1064,6 +1278,7 @@ public partial class MainWindowViewModel : ObservableObject
             .Where(u => u.Department == departmentName)
             .Include(u => u.CreatedTickets)
             .Include(u => u.Assets)
+            .Include(u => u.CustomRole)
             .OrderBy(u => u.FullName)
             .ToListAsync();
 
