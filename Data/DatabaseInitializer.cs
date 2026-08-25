@@ -11,12 +11,11 @@ public static class DatabaseInitializer
         await using var db = new AppDbContext();
         await db.Database.EnsureCreatedAsync();
 
-        // Migracija kolona i tabela u razvoju
+        // Migracija kolona u razvoju
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN Department TEXT NOT NULL DEFAULT 'Neraspoređen'"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN IsApproved INTEGER NOT NULL DEFAULT 1"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN PersonalIdNumber TEXT NOT NULL DEFAULT ''"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN ContractNumber TEXT NOT NULL DEFAULT ''"); } catch { }
-        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN CustomRoleId INTEGER NULL"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN AssetId INTEGER NULL"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN ImagePath TEXT NULL"); } catch { }
 
@@ -25,125 +24,9 @@ public static class DatabaseInitializer
             AssetTag TEXT NOT NULL, Name TEXT NOT NULL, Department TEXT NOT NULL,
             IsActive INTEGER NOT NULL, AssignedUserId INTEGER NULL)");
 
-        await db.Database.ExecuteSqlRawAsync(@"CREATE TABLE IF NOT EXISTS CustomRoles (
-            Id INTEGER NOT NULL CONSTRAINT PK_CustomRoles PRIMARY KEY AUTOINCREMENT,
-            Name TEXT NOT NULL, Description TEXT NOT NULL, IsSystemRole INTEGER NOT NULL,
-            CanViewAllTickets INTEGER NOT NULL, CanClaimAndEditTickets INTEGER NOT NULL,
-            CanAddWorkLogs INTEGER NOT NULL, CanPostComments INTEGER NOT NULL,
-            CanManageAssets INTEGER NOT NULL, CanManageUsers INTEGER NOT NULL,
-            CanViewDepartments INTEGER NOT NULL, CanViewReports INTEGER NOT NULL,
-            CanManageRoles INTEGER NOT NULL, CanDeleteRecords INTEGER NOT NULL)");
-
-        // 1. Osiguraj postojanje uloga (RBAC)
-        if (!await db.CustomRoles.AnyAsync())
-        {
-            var roleSuperAdmin = new CustomRole
-            {
-                Name = "SuperAdmin",
-                Description = "Glavni administrator sa punim pravom pristupa svim funkcijama, ulogama i brisanju podataka.",
-                IsSystemRole = true,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = true,
-                CanAddWorkLogs = true,
-                CanPostComments = true,
-                CanManageAssets = true,
-                CanManageUsers = true,
-                CanViewDepartments = true,
-                CanViewReports = true,
-                CanManageRoles = true,
-                CanDeleteRecords = true
-            };
-
-            var roleAgent = new CustomRole
-            {
-                Name = "IT Agent",
-                Description = "Standardni IT podrška agent za preuzimanje tiketa, unos radnih sati i upravljanje opremom.",
-                IsSystemRole = false,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = true,
-                CanAddWorkLogs = true,
-                CanPostComments = true,
-                CanManageAssets = true,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = true,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
-            var roleJuniorAgent = new CustomRole
-            {
-                Name = "Junior Agent",
-                Description = "Početni agent za pregled tiketa i komunikaciju s korisnicima; bez evidencije sati i upravljanja opremom.",
-                IsSystemRole = false,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = true,
-                CanAddWorkLogs = false,
-                CanPostComments = true,
-                CanManageAssets = false,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = false,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
-            var roleAssetManager = new CustomRole
-            {
-                Name = "Oprema Menadžer",
-                Description = "Administrator zadužen za unos novih laptopa, evidenciju serijskih brojeva i zaduženja zaposlenika.",
-                IsSystemRole = false,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = false,
-                CanAddWorkLogs = false,
-                CanPostComments = true,
-                CanManageAssets = true,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = false,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
-            var roleEmployee = new CustomRole
-            {
-                Name = "Employee",
-                Description = "Standardni zaposlenik sa pristupom korisničkom portalu za prijavu problema i praćenje statusa.",
-                IsSystemRole = true,
-                CanViewAllTickets = false,
-                CanClaimAndEditTickets = false,
-                CanAddWorkLogs = false,
-                CanPostComments = true,
-                CanManageAssets = false,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = false,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
-            db.CustomRoles.AddRange(roleSuperAdmin, roleAgent, roleJuniorAgent, roleAssetManager, roleEmployee);
-            await db.SaveChangesAsync();
-        }
-
-        var superAdminRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "SuperAdmin");
-        var itAgentRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "IT Agent");
-        var employeeRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "Employee");
-
         if (await db.Users.AnyAsync()) 
         {
-            // Osiguraj da postojeći korisnici imaju mapiran CustomRoleId
-            var existingUsers = await db.Users.Where(u => u.CustomRoleId == null).ToListAsync();
-            foreach (var u in existingUsers)
-            {
-                u.CustomRoleId = u.Role switch
-                {
-                    UserRole.SuperAdmin => superAdminRole?.Id,
-                    UserRole.Agent => itAgentRole?.Id,
-                    _ => employeeRole?.Id
-                };
-            }
-
+            // Osiguraj opremu ako ne postoji
             if (!await db.CompanyAssets.AnyAsync())
             {
                 var users = await db.Users.ToListAsync();
@@ -156,16 +39,15 @@ public static class DatabaseInitializer
                     new CompanyAsset { AssetTag = "SRV-IT-099", Name = "Dell PowerEdge R750 Server", Department = "IT" },
                     new CompanyAsset { AssetTag = "PRN-OFF-003", Name = "HP LaserJet Enterprise MFP", Department = "Operacije" }
                 );
+                await db.SaveChangesAsync();
             }
-
-            await db.SaveChangesAsync();
             return;
         }
 
-        var employee = new User { FullName = "Amar Kovacevic", Email = "amar@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Finansije", PersonalIdNumber = "1203995170012", ContractNumber = "UG-2024-089", IsApproved = true, CustomRoleId = employeeRole?.Id };
-        var agent = new User { FullName = "Lejla Hadzic", Email = "lejla@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Agent, Department = "IT", PersonalIdNumber = "0506992175023", ContractNumber = "UG-2023-014", IsApproved = true, CustomRoleId = itAgentRole?.Id };
-        var manager = new User { FullName = "Super Admin", Email = "admin@firma.ba", PasswordHash = PasswordHasher.Hash("Admin123!"), Role = UserRole.SuperAdmin, Department = "IT", PersonalIdNumber = "1811988170055", ContractNumber = "UG-2021-001", IsApproved = true, CustomRoleId = superAdminRole?.Id };
-        var pendingUser = new User { FullName = "Dino Mehmedovic", Email = "dino@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Prodaja", PersonalIdNumber = "2408996170088", ContractNumber = "UG-2024-112", IsApproved = false, CustomRoleId = employeeRole?.Id };
+        var employee = new User { FullName = "Amar Kovacevic", Email = "amar@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Finansije", PersonalIdNumber = "1203995170012", ContractNumber = "UG-2024-089", IsApproved = true };
+        var agent = new User { FullName = "Lejla Hadzic", Email = "lejla@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Agent, Department = "IT", PersonalIdNumber = "0506992175023", ContractNumber = "UG-2023-014", IsApproved = true };
+        var manager = new User { FullName = "Super Admin", Email = "admin@firma.ba", PasswordHash = PasswordHasher.Hash("Admin123!"), Role = UserRole.SuperAdmin, Department = "IT", PersonalIdNumber = "1811988170055", ContractNumber = "UG-2021-001", IsApproved = true };
+        var pendingUser = new User { FullName = "Dino Mehmedovic", Email = "dino@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Prodaja", PersonalIdNumber = "2408996170088", ContractNumber = "UG-2024-112", IsApproved = false };
 
         db.Users.AddRange(employee, agent, manager, pendingUser);
         await db.SaveChangesAsync();

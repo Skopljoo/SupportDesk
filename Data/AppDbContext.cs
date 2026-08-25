@@ -10,7 +10,6 @@ public class AppDbContext : DbContext
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
     public DbSet<TicketWorkLog> TicketWorkLogs => Set<TicketWorkLog>();
     public DbSet<CompanyAsset> CompanyAssets => Set<CompanyAsset>();
-    public DbSet<CustomRole> CustomRoles => Set<CustomRole>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite("Data Source=tickets.db");
@@ -18,10 +17,6 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<User>().HasIndex(u => u.Email).IsUnique();
-        model.Entity<CustomRole>().HasIndex(r => r.Name).IsUnique();
-        model.Entity<User>().HasOne(u => u.CustomRole).WithMany(r => r.Users)
-            .HasForeignKey(u => u.CustomRoleId).OnDelete(DeleteBehavior.SetNull);
-
         model.Entity<Ticket>().HasOne(t => t.CreatedByUser).WithMany(u => u.CreatedTickets)
             .HasForeignKey(t => t.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<Ticket>().HasOne(t => t.AssignedAgent).WithMany(u => u.AssignedTickets)
