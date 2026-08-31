@@ -15,8 +15,14 @@ public class Ticket
     public string? ImagePath { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAtLocal => CreatedAtUtc.ToLocalTime();
     public DateTime? UpdatedAtUtc { get; set; }
+    public DateTime? UpdatedAtLocal => UpdatedAtUtc?.ToLocalTime();
     public DateTime? ResolvedAtUtc { get; set; }
+    public DateTime? ResolvedAtLocal => ResolvedAtUtc?.ToLocalTime();
+    public bool IsArchived { get; set; }
+    public DateTime? ArchivedAtUtc { get; set; }
+    public DateTime? ArchivedAtLocal => ArchivedAtUtc?.ToLocalTime();
     
     public int CreatedByUserId { get; set; }
     public User CreatedByUser { get; set; } = null!;
@@ -29,5 +35,5 @@ public class Ticket
     public ICollection<TicketWorkLog> WorkLogs { get; set; } = new List<TicketWorkLog>();
 
     // Helper vlasništvo za zaključavanje izmjena na UI
-    public bool IsReadOnly => Status == TicketStatus.Resolved || Status == TicketStatus.Closed;
+    public bool IsReadOnly => IsArchived || Status == TicketStatus.Resolved || Status == TicketStatus.Closed;
 }

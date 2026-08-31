@@ -28,7 +28,10 @@ public class CustomRole
 
     public ICollection<User> Users { get; set; } = new List<User>();
 
-    public string RoleTypeDisplay => IsSystemRole ? "Sistemska uloga" : "Prilagođena uloga";
+    public bool IsSuperAdminRole => Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase);
+    public bool CanBeDeleted => !IsSuperAdminRole;
+    public bool CanEditName => !IsSuperAdminRole;
+    public string RoleTypeDisplay => IsSuperAdminRole ? "Zaštićena sistemska uloga (SuperAdmin)" : (IsSystemRole ? "Osnovna uloga" : "Prilagođena uloga");
     public int ActivePermissionsCount =>
         (CanViewAllTickets ? 1 : 0) +
         (CanClaimAndEditTickets ? 1 : 0) +

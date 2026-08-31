@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Avalonia;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Microsoft.EntityFrameworkCore;
 using TicketSistemApp.Data;
 using TicketSistemApp.Models;
@@ -11,7 +12,19 @@ using TicketSistemApp.Services;
 
 namespace TicketSistemApp.ViewModels;
 
-public enum AppPage { Login, Register, Dashboard, Users, Assets, Department, Statistics, Roles, Settings, Employee }
+public enum AppPage { Login, Register, Dashboard, Users, Assets, Department, Statistics, Roles, Settings, Employee, Chat, Archive, Profile }
+
+public class ChatMessageItem
+{
+    public string SenderName { get; init; } = string.Empty;
+    public string Content { get; init; } = string.Empty;
+    public DateTime CreatedAtUtc { get; init; }
+    public DateTime CreatedAtLocal => CreatedAtUtc.ToLocalTime();
+    public string TimeDisplay => CreatedAtLocal.ToString("HH:mm");
+    public string FullTimeDisplay => CreatedAtLocal.ToString("dd.MM.yyyy HH:mm");
+    public bool IsMine { get; init; }
+    public string Initials => string.Join("", SenderName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => s[0])).ToUpper();
+}
 
 public class DepartmentStat
 {
@@ -20,14 +33,26 @@ public class DepartmentStat
     public int ActiveTicketsCount { get; set; }
 }
 
+public class ArchiveMonthOption
+{
+    public int Year { get; init; }
+    public int Month { get; init; }
+    public string Label => new DateTime(Year, Month, 1).ToString("MMMM yyyy", new System.Globalization.CultureInfo("bs-BA"));
+}
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly AppDbContext _db = new();
     private readonly ReportService _reportService;
+    private readonly DispatcherTimer _autoRefreshTimer;
+    private bool _isAutoRefreshing;
 
     public MainWindowViewModel()
     {
         _reportService = new ReportService(_db);
+        _autoRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _autoRefreshTimer.Tick += AutoRefreshTimer_Tick;
+        InitializeDepartments();
     }
 
     public ObservableCollection<Ticket> Tickets { get; } = [];
@@ -44,12 +69,20 @@ public partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<User> DepartmentUsers { get; } = [];
     public ObservableCollection<AdminMonthlyStatistic> MonthlyAgentStats { get; } = [];
     public ObservableCollection<CategoryStatistic> CategoryStats { get; } = [];
+    public ObservableCollection<ChatMessageItem> ChatMessages { get; } = [];
+    public ObservableCollection<User> ChatContacts { get; } = [];
+    public ObservableCollection<User> AllCompanyUsers { get; } = [];
+    public ObservableCollection<User> FilteredCompanyUsers { get; } = [];
+    public ObservableCollection<ChatConversation> IncomingChatRequests { get; } = [];
+    public ObservableCollection<ChatConversation> OutgoingChatRequests { get; } = [];
+    public ObservableCollection<Ticket> ArchivedTickets { get; } = [];
+    public ObservableCollection<ArchiveMonthOption> ArchiveMonths { get; } = [];
 
     public Array Statuses { get; } = Enum.GetValues<TicketStatus>();
     public Array Roles { get; } = Enum.GetValues<UserRole>();
     public Array Priorities { get; } = Enum.GetValues<TicketPriority>();
-    public string[] Departments { get; } = ["IT", "Finansije", "Ljudski resursi", "Prodaja", "Operacije", "Neraspoređen"];
-    public string[] AssetDepartments { get; } = ["Svi odjeli", "IT", "Finansije", "Ljudski resursi", "Prodaja", "Operacije", "Skladište / Neraspoređeno"];
+    public ObservableCollection<string> Departments { get; } = [];
+    public ObservableCollection<string> AssetDepartments { get; } = [];
     public string[] AssetStatuses { get; } = ["Svi statusi", "Slobodno u skladištu", "Zaduženo kod zaposlenika"];
     public string[] Categories { get; } = ["Hardver", "Softver", "Mreža", "Pristup i nalozi", "Email i komunikacija", "Oprema i periferija", "Drugo"];
 
@@ -63,7 +96,16 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string registerEmail = string.Empty;
     [ObservableProperty] private string registerPassword = string.Empty;
     [ObservableProperty] private string registerDepartment = "IT";
+    [ObservableProperty] private string registerPhoneNumber = string.Empty;
+    [ObservableProperty] private string registerJobTitle = string.Empty;
+    [ObservableProperty] private string registerPersonalIdNumber = string.Empty;
+    [ObservableProperty] private string registerContractNumber = string.Empty;
+    [ObservableProperty] private string registerBio = string.Empty;
     [ObservableProperty] private string authMessage = "Prijavite se za pristup internom sistemu podrške.";
+
+    // Support Online Status
+    [ObservableProperty] private bool isSupportOnline;
+    [ObservableProperty] private string supportStatusText = "Učitavanje statusa podrške...";
 
     // Tickets
     [ObservableProperty] private string searchText = string.Empty;
@@ -72,8 +114,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private Ticket? selectedTicket;
     [ObservableProperty] private TicketStatus selectedTicketStatus;
     [ObservableProperty] private string newComment = string.Empty;
-    [ObservableProperty] private string workDescription = string.Empty;
-    [ObservableProperty] private decimal workHours;
     [ObservableProperty] private string feedbackMessage = "Odaberite stavku za detalje i rad.";
     [ObservableProperty] private bool showExtraStatistics;
 
@@ -94,6 +134,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string selectedUserDepartment = "IT";
     [ObservableProperty] private string editPersonalIdNumber = string.Empty;
     [ObservableProperty] private string editContractNumber = string.Empty;
+    [ObservableProperty] private string editPhoneNumber = string.Empty;
+    [ObservableProperty] private string editJobTitle = string.Empty;
+    [ObservableProperty] private string editBio = string.Empty;
     [ObservableProperty] private int selectedUserTicketCount;
     [ObservableProperty] private int selectedUserOpenTicketCount;
     [ObservableProperty] private int selectedUserResolvedTicketCount;
@@ -136,6 +179,8 @@ public partial class MainWindowViewModel : ObservableObject
     // Departments
     [ObservableProperty] private string selectedDepartment = "IT";
     [ObservableProperty] private DepartmentStat? selectedDepartmentStat;
+    [ObservableProperty] private string newDepartmentInput = string.Empty;
+    [ObservableProperty] private string departmentActionFeedback = string.Empty;
 
     // Employee creation & details
     [ObservableProperty] private string employeeTicketTitle = string.Empty;
@@ -145,9 +190,49 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private Ticket? selectedEmployeeTicket;
     [ObservableProperty] private string employeeNewComment = string.Empty;
 
+    // Direktni chat sa IT podrškom i korisnicima
+    [ObservableProperty] private User? selectedChatContact;
+    [ObservableProperty] private string chatDraft = string.Empty;
+    [ObservableProperty] private string chatStatusMessage = "Odaberite razgovor ili pošaljite poruku.";
+    [ObservableProperty] private string chatSearchQuery = string.Empty;
+    [ObservableProperty] private bool canChatWithSelectedUser;
+    [ObservableProperty] private bool isChatRequestPendingSent;
+    [ObservableProperty] private bool isChatRequestPendingReceived;
+    [ObservableProperty] private ChatConversation? pendingIncomingForSelected;
+    [ObservableProperty] private int incomingRequestsCount;
+
+    // Arhiva tiketa
+    [ObservableProperty] private ArchiveMonthOption? selectedArchiveMonth;
+    [ObservableProperty] private int archiveTicketsCount;
+    [ObservableProperty] private int archiveResolvedCount;
+    [ObservableProperty] private double archiveAverageResolutionHours;
+
     // Theme & Settings
     [ObservableProperty] private bool isDarkMode;
     [ObservableProperty] private string settingsMessage = "Svijetla tema je aktivna.";
+    [ObservableProperty] private string changePasswordCurrent = string.Empty;
+    [ObservableProperty] private string changePasswordNew = string.Empty;
+    [ObservableProperty] private string changePasswordConfirm = string.Empty;
+    [ObservableProperty] private string changePasswordFeedback = string.Empty;
+    [ObservableProperty] private int autoRefreshIntervalSeconds = 5;
+    [ObservableProperty] private bool enableSoundNotifications = true;
+    [ObservableProperty] private bool autoScrollChat = true;
+    [ObservableProperty] private string detectedTimeZone = TimeZoneInfo.Local.DisplayName;
+    [ObservableProperty] private string systemLocalTime = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+
+    // User Profile
+    [ObservableProperty] private string profileFullName = string.Empty;
+    [ObservableProperty] private string profileEmail = string.Empty;
+    [ObservableProperty] private string profilePhoneNumber = string.Empty;
+    [ObservableProperty] private string profileJobTitle = string.Empty;
+    [ObservableProperty] private string profileDepartment = "IT";
+    [ObservableProperty] private string profilePersonalIdNumber = string.Empty;
+    [ObservableProperty] private string profileContractNumber = string.Empty;
+    [ObservableProperty] private string profileBio = string.Empty;
+    [ObservableProperty] private string profileFeedbackMessage = string.Empty;
+    [ObservableProperty] private int profileTicketsCount;
+    [ObservableProperty] private int profileAssetsCount;
+    [ObservableProperty] private string profileJoinedDateDisplay = string.Empty;
 
     // Navigation Flags
     public bool IsLoginPage => CurrentPage == AppPage.Login;
@@ -160,6 +245,9 @@ public partial class MainWindowViewModel : ObservableObject
     public bool IsRolesPage => CurrentPage == AppPage.Roles;
     public bool IsSettingsPage => CurrentPage == AppPage.Settings;
     public bool IsEmployeePage => CurrentPage == AppPage.Employee;
+    public bool IsChatPage => CurrentPage == AppPage.Chat;
+    public bool IsArchivePage => CurrentPage == AppPage.Archive;
+    public bool IsProfilePage => CurrentPage == AppPage.Profile;
 
     // Granular User Permission Getters
     public bool IsSuperAdmin => CurrentUser?.Role == UserRole.SuperAdmin || (CurrentUser?.CanManageRoles ?? false);
@@ -173,6 +261,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool CanManageRoles => CurrentUser?.CanManageRoles ?? false;
     public bool CanDeleteRecords => CurrentUser?.CanDeleteRecords ?? false;
     public bool IsEmployee => !CanViewAllTickets && !CanWorkTickets;
+    public bool CanMonitorSupportChat => CanViewAllTickets || CanManageUsers;
+    public bool CanArchiveTickets => IsSuperAdmin;
 
     public bool IsTicketReadOnly => SelectedTicket?.IsReadOnly ?? false;
     public bool CanEditSelectedTicket => CanWorkTickets && !IsTicketReadOnly;
@@ -189,6 +279,9 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsRolesPage));
         OnPropertyChanged(nameof(IsSettingsPage));
         OnPropertyChanged(nameof(IsEmployeePage));
+        OnPropertyChanged(nameof(IsChatPage));
+        OnPropertyChanged(nameof(IsArchivePage));
+        OnPropertyChanged(nameof(IsProfilePage));
     }
 
     partial void OnCurrentUserChanged(User? value)
@@ -204,6 +297,8 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(CanManageRoles));
         OnPropertyChanged(nameof(CanDeleteRecords));
         OnPropertyChanged(nameof(IsEmployee));
+        OnPropertyChanged(nameof(CanMonitorSupportChat));
+        OnPropertyChanged(nameof(CanArchiveTickets));
     }
 
     partial void OnIsDarkModeChanged(bool value)
@@ -238,6 +333,18 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedChatContactChanged(User? value)
+    {
+        if (value is not null && IsChatPage)
+            _ = LoadChatMessagesAsync();
+    }
+
+    partial void OnSelectedArchiveMonthChanged(ArchiveMonthOption? value)
+    {
+        if (value is not null && IsArchivePage)
+            _ = LoadArchiveAsync();
+    }
+
     partial void OnSelectedUserChanged(User? value)
     {
         if (value is null) return;
@@ -246,6 +353,9 @@ public partial class MainWindowViewModel : ObservableObject
         SelectedUserCustomRole = RolesList.FirstOrDefault(r => r.Id == value.CustomRoleId);
         EditPersonalIdNumber = value.PersonalIdNumber;
         EditContractNumber = value.ContractNumber;
+        EditPhoneNumber = value.PhoneNumber;
+        EditJobTitle = value.JobTitle;
+        EditBio = value.Bio;
 
         if (CanWorkTickets || CanManageUsers)
         {
@@ -287,11 +397,216 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnAssetSearchTextChanged(string value) => FilterAssets();
     partial void OnSelectedAssetStatusFilterChanged(string value) => FilterAssets();
     partial void OnSelectedAssetDepartmentFilterChanged(string value) => FilterAssets();
+    partial void OnChatSearchQueryChanged(string value) => FilterCompanyUsers();
+
+    partial void OnAutoRefreshIntervalSecondsChanged(int value)
+    {
+        _autoRefreshTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, value));
+        SettingsMessage = $"Interval automatskog osvježavanja je postavljen na {value}s.";
+    }
 
     partial void OnSelectedDepartmentChanged(string value)
     {
         if (!string.IsNullOrWhiteSpace(value))
             _ = LoadDepartmentUsersAsync(value);
+    }
+
+    private void InitializeDepartments()
+    {
+        var defaultDepts = new[] { "IT", "Finansije", "Ljudski resursi", "Prodaja", "Operacije", "Uprava / CEO", "Neraspoređen" };
+        Departments.Clear();
+        foreach (var d in defaultDepts) Departments.Add(d);
+        AssetDepartments.Clear();
+        AssetDepartments.Add("Svi odjeli");
+        foreach (var d in defaultDepts) AssetDepartments.Add(d);
+    }
+
+    private async Task SyncDynamicDepartmentsAsync()
+    {
+        try
+        {
+            var userDepts = await _db.Users.Select(u => u.Department).Distinct().ToListAsync();
+            var assetDepts = await _db.CompanyAssets.Select(a => a.Department).Distinct().ToListAsync();
+            var all = userDepts.Concat(assetDepts).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
+
+            foreach (var dept in all)
+            {
+                if (!Departments.Contains(dept))
+                {
+                    Departments.Add(dept);
+                    AssetDepartments.Add(dept);
+                }
+            }
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    private void AddNewDepartment()
+    {
+        if (string.IsNullOrWhiteSpace(NewDepartmentInput))
+        {
+            DepartmentActionFeedback = "Unesite naziv novog odjela.";
+            return;
+        }
+
+        var dept = NewDepartmentInput.Trim();
+        if (Departments.Contains(dept, StringComparer.OrdinalIgnoreCase))
+        {
+            DepartmentActionFeedback = $"Odjel '{dept}' već postoji na listi.";
+            return;
+        }
+
+        Departments.Add(dept);
+        AssetDepartments.Add(dept);
+        SelectedDepartment = dept;
+        SelectedUserDepartment = dept;
+        RegisterDepartment = dept;
+        NewAssetDepartment = dept;
+        NewDepartmentInput = string.Empty;
+        DepartmentActionFeedback = $"Novi odjel '{dept}' je uspješno dodan u sistem!";
+    }
+
+    [RelayCommand]
+    private async Task ChangePasswordAsync()
+    {
+        if (CurrentUser is null) return;
+
+        if (string.IsNullOrWhiteSpace(ChangePasswordCurrent) ||
+            string.IsNullOrWhiteSpace(ChangePasswordNew) ||
+            string.IsNullOrWhiteSpace(ChangePasswordConfirm))
+        {
+            ChangePasswordFeedback = "Molimo popunite sva polja za promjenu lozinke.";
+            return;
+        }
+
+        var dbUser = await _db.Users.FindAsync(CurrentUser.Id);
+        if (dbUser is null) return;
+
+        if (!PasswordHasher.Verify(ChangePasswordCurrent, dbUser.PasswordHash))
+        {
+            ChangePasswordFeedback = "Trenutna lozinka nije ispravna.";
+            return;
+        }
+
+        if (ChangePasswordNew.Length < 8)
+        {
+            ChangePasswordFeedback = "Nova lozinka mora imati najmanje 8 znakova.";
+            return;
+        }
+
+        if (ChangePasswordNew != ChangePasswordConfirm)
+        {
+            ChangePasswordFeedback = "Nova lozinka i potvrda lozinke se ne podudaraju.";
+            return;
+        }
+
+        dbUser.PasswordHash = PasswordHasher.Hash(ChangePasswordNew);
+        await _db.SaveChangesAsync();
+
+        CurrentUser.PasswordHash = dbUser.PasswordHash;
+        ChangePasswordCurrent = ChangePasswordNew = ChangePasswordConfirm = string.Empty;
+        ChangePasswordFeedback = "Vaša lozinka je uspješno promijenjena!";
+    }
+
+    private async void AutoRefreshTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_isAutoRefreshing || CurrentUser is null) return;
+        _isAutoRefreshing = true;
+        try
+        {
+            await CheckSupportOnlineStatusAsync();
+            await RefreshCurrentUserAccessAsync();
+            if (IsChatPage)
+            {
+                await LoadChatMessagesAsync();
+                await LoadChatConversationsAsync();
+            }
+            else if (IsDashboardPage || IsEmployeePage)
+            {
+                await LoadTicketsAsync();
+            }
+            else if (IsUsersPage && CanManageUsers)
+            {
+                await LoadUsersAsync();
+            }
+            else if (IsAssetsPage && CanManageAssets)
+            {
+                await LoadAssetsAsync();
+            }
+            else if (IsArchivePage && CanArchiveTickets)
+            {
+                await LoadArchiveAsync();
+            }
+        }
+        catch
+        {
+            // Sljedeći ciklus će ponovo pokušati učitati podatke ako je baza trenutno zauzeta.
+        }
+        finally
+        {
+            _isAutoRefreshing = false;
+        }
+    }
+
+    private async Task CheckSupportOnlineStatusAsync()
+    {
+        if (CurrentUser is not null)
+        {
+            try
+            {
+                var user = await _db.Users.FindAsync(CurrentUser.Id);
+                if (user != null)
+                {
+                    user.LastActiveAtUtc = DateTime.UtcNow;
+                    await _db.SaveChangesAsync();
+                }
+            }
+            catch { }
+        }
+
+        var threshold = DateTime.UtcNow.AddMinutes(-3);
+        var activeAdmins = await _db.Users
+            .Include(u => u.CustomRole)
+            .Where(u => u.IsActive && u.IsApproved && (u.Role == UserRole.SuperAdmin || u.Role == UserRole.Agent || (u.CustomRole != null && (u.CustomRole.CanClaimAndEditTickets || u.CustomRole.CanViewAllTickets))))
+            .Where(u => u.LastActiveAtUtc != null && u.LastActiveAtUtc >= threshold)
+            .CountAsync();
+
+        if (activeAdmins > 0)
+        {
+            IsSupportOnline = true;
+            SupportStatusText = activeAdmins > 1 ? $"IT podrska je aktivna ({activeAdmins} agenta online)" : "IT podrska je aktivna (online)";
+        }
+        else
+        {
+            IsSupportOnline = false;
+            SupportStatusText = "Trenutno nema nikoga za podrsku (IT podrska je offline)";
+        }
+
+        SystemLocalTime = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+    }
+
+    private async Task RefreshCurrentUserAccessAsync()
+    {
+        if (CurrentUser is null) return;
+
+        var refreshedUser = await _db.Users
+            .Include(u => u.CustomRole)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == CurrentUser.Id);
+
+        if (refreshedUser is null || !refreshedUser.IsActive || !refreshedUser.IsApproved)
+        {
+            Logout();
+            return;
+        }
+
+        var previouslyEmployee = IsEmployee;
+        CurrentUser = refreshedUser;
+        if (previouslyEmployee && !IsEmployee && IsEmployeePage)
+            CurrentPage = AppPage.Dashboard;
+        else if (!previouslyEmployee && IsEmployee && IsDashboardPage)
+            CurrentPage = AppPage.Employee;
     }
 
     private async Task LoadTicketDetailsAsync(int ticketId)
@@ -313,6 +628,346 @@ public partial class MainWindowViewModel : ObservableObject
 
         SelectedTicketWorkLogs.Clear();
         foreach (var l in logs) SelectedTicketWorkLogs.Add(l);
+    }
+
+    private async Task LoadArchiveAsync()
+    {
+        if (!CanArchiveTickets) return;
+
+        var archivedQuery = _db.Tickets
+            .Include(t => t.CreatedByUser)
+            .Include(t => t.AssignedAgent)
+            .Where(t => t.IsArchived);
+
+        var monthOptions = await archivedQuery
+            .Where(t => t.ArchivedAtUtc != null)
+            .Select(t => new { t.ArchivedAtUtc!.Value.Year, t.ArchivedAtUtc!.Value.Month })
+            .Distinct()
+            .OrderByDescending(x => x.Year).ThenByDescending(x => x.Month)
+            .ToListAsync();
+
+        ArchiveMonths.Clear();
+        foreach (var month in monthOptions)
+            ArchiveMonths.Add(new ArchiveMonthOption { Year = month.Year, Month = month.Month });
+
+        if (SelectedArchiveMonth is null || !ArchiveMonths.Any(m => m.Year == SelectedArchiveMonth.Year && m.Month == SelectedArchiveMonth.Month))
+            SelectedArchiveMonth = ArchiveMonths.FirstOrDefault();
+
+        if (SelectedArchiveMonth is null)
+        {
+            ArchivedTickets.Clear();
+            ArchiveTicketsCount = ArchiveResolvedCount = 0;
+            ArchiveAverageResolutionHours = 0;
+            return;
+        }
+
+        var selected = SelectedArchiveMonth;
+        var tickets = await archivedQuery
+            .Where(t => t.ArchivedAtUtc!.Value.Year == selected.Year && t.ArchivedAtUtc!.Value.Month == selected.Month)
+            .OrderByDescending(t => t.ArchivedAtUtc)
+            .AsNoTracking()
+            .ToListAsync();
+
+        ArchivedTickets.Clear();
+        foreach (var ticket in tickets) ArchivedTickets.Add(ticket);
+        ArchiveTicketsCount = tickets.Count;
+        ArchiveResolvedCount = tickets.Count(t => t.ResolvedAtUtc is not null || t.Status is TicketStatus.Resolved or TicketStatus.Closed);
+        var completed = tickets.Where(t => t.ResolvedAtUtc is not null).ToList();
+        ArchiveAverageResolutionHours = completed.Count == 0 ? 0 : Math.Round(completed.Average(t => (t.ResolvedAtUtc!.Value - t.CreatedAtUtc).TotalHours), 1);
+    }
+
+    // ==================== CHAT SYSTEM WITH REQUESTS & USER SEARCH ====================
+
+    private void FilterCompanyUsers()
+    {
+        var term = ChatSearchQuery.Trim();
+        var result = string.IsNullOrWhiteSpace(term)
+            ? AllCompanyUsers.Where(u => u.Id != CurrentUser?.Id)
+            : AllCompanyUsers.Where(u => u.Id != CurrentUser?.Id &&
+                (u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 u.Department.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 u.RoleName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 u.Email.Contains(term, StringComparison.OrdinalIgnoreCase)));
+
+        FilteredCompanyUsers.Clear();
+        foreach (var u in result) FilteredCompanyUsers.Add(u);
+    }
+
+    private async Task LoadAllCompanyUsersAsync()
+    {
+        var all = await _db.Users
+            .Include(u => u.CustomRole)
+            .Where(u => u.IsApproved && u.IsActive)
+            .OrderBy(u => u.FullName)
+            .AsNoTracking()
+            .ToListAsync();
+
+        AllCompanyUsers.Clear();
+        foreach (var u in all) AllCompanyUsers.Add(u);
+        FilterCompanyUsers();
+    }
+
+    private async Task LoadChatConversationsAsync()
+    {
+        if (CurrentUser is null) return;
+
+        var convs = await _db.ChatConversations
+            .Include(c => c.Initiator).ThenInclude(u => u.CustomRole)
+            .Include(c => c.Receiver).ThenInclude(u => u.CustomRole)
+            .Where(c => c.InitiatorId == CurrentUser.Id || c.ReceiverId == CurrentUser.Id)
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .ToListAsync();
+
+        IncomingChatRequests.Clear();
+        OutgoingChatRequests.Clear();
+        ChatContacts.Clear();
+
+        foreach (var c in convs)
+        {
+            if (c.ReceiverId == CurrentUser.Id && c.Status == "Pending")
+            {
+                IncomingChatRequests.Add(c);
+            }
+            else if (c.InitiatorId == CurrentUser.Id && c.Status == "Pending")
+            {
+                OutgoingChatRequests.Add(c);
+            }
+            else if (c.Status == "Accepted")
+            {
+                var otherUser = c.InitiatorId == CurrentUser.Id ? c.Receiver : c.Initiator;
+                if (!ChatContacts.Any(u => u.Id == otherUser.Id))
+                    ChatContacts.Add(otherUser);
+            }
+        }
+
+        IncomingRequestsCount = IncomingChatRequests.Count;
+
+        // Za SuperAdmina/IT Support prikazati sve aktivne korisnike u listi za monitoring
+        if (CanMonitorSupportChat)
+        {
+            var otherUsers = await _db.Users
+                .Include(u => u.CustomRole)
+                .Where(u => u.Id != CurrentUser.Id && u.IsActive && u.IsApproved)
+                .ToListAsync();
+
+            foreach (var u in otherUsers)
+            {
+                if (!ChatContacts.Any(c => c.Id == u.Id))
+                    ChatContacts.Add(u);
+            }
+        }
+        else
+        {
+            // Za obične korisnike, obezbijediti da IT support osoblje bude dostupno u kontaktima
+            var supportUsers = await _db.Users
+                .Include(u => u.CustomRole)
+                .Where(u => u.Id != CurrentUser.Id && u.IsActive && u.IsApproved && (u.Role == UserRole.SuperAdmin || u.Role == UserRole.Agent || (u.CustomRole != null && u.CustomRole.CanClaimAndEditTickets)))
+                .ToListAsync();
+
+            foreach (var su in supportUsers)
+            {
+                if (!ChatContacts.Any(c => c.Id == su.Id))
+                    ChatContacts.Add(su);
+            }
+        }
+
+        await CheckConversationStatusForSelectedContactAsync();
+    }
+
+    private async Task CheckConversationStatusForSelectedContactAsync()
+    {
+        if (CurrentUser is null || SelectedChatContact is null)
+        {
+            CanChatWithSelectedUser = false;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = "Odaberite razgovor ili pošaljite zahtjev.";
+            return;
+        }
+
+        if (CanMonitorSupportChat)
+        {
+            CanChatWithSelectedUser = true;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = $"Razgovor sa korisnikom: {SelectedChatContact.FullName}";
+            return;
+        }
+
+        var conv = await _db.ChatConversations
+            .FirstOrDefaultAsync(c => (c.InitiatorId == CurrentUser.Id && c.ReceiverId == SelectedChatContact.Id) ||
+                                      (c.InitiatorId == SelectedChatContact.Id && c.ReceiverId == CurrentUser.Id));
+
+        if (conv is null)
+        {
+            CanChatWithSelectedUser = false;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = $"Pošaljite zahtjev za razgovor korisniku '{SelectedChatContact.FullName}' kako biste započeli dopisivanje.";
+        }
+        else if (conv.Status == "Accepted")
+        {
+            CanChatWithSelectedUser = true;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = $"Zahtjev je prihvaćen. Možete razmjenjivati poruke sa '{SelectedChatContact.FullName}'.";
+        }
+        else if (conv.Status == "Pending" && conv.InitiatorId == CurrentUser.Id)
+        {
+            CanChatWithSelectedUser = false;
+            IsChatRequestPendingSent = true;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = $"Zahtjev za razgovor poslan korisniku '{SelectedChatContact.FullName}'. Čeka se prihvatanje.";
+        }
+        else if (conv.Status == "Pending" && conv.ReceiverId == CurrentUser.Id)
+        {
+            CanChatWithSelectedUser = false;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = true;
+            PendingIncomingForSelected = conv;
+            ChatStatusMessage = $"Korisnik '{SelectedChatContact.FullName}' vam je poslao/la zahtjev za razgovor. Kliknite 'Prihvati zahtjev'.";
+        }
+        else
+        {
+            CanChatWithSelectedUser = false;
+            IsChatRequestPendingSent = false;
+            IsChatRequestPendingReceived = false;
+            PendingIncomingForSelected = null;
+            ChatStatusMessage = $"Zahtjev za razgovor sa '{SelectedChatContact.FullName}' je odbijen.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SelectChatContactAsync(User? contact)
+    {
+        if (contact is null) return;
+        SelectedChatContact = contact;
+        await CheckConversationStatusForSelectedContactAsync();
+        await LoadChatMessagesAsync();
+    }
+
+    [RelayCommand]
+    private async Task SendChatRequestAsync(User? targetUser)
+    {
+        if (CurrentUser is null || targetUser is null || targetUser.Id == CurrentUser.Id) return;
+
+        var existing = await _db.ChatConversations
+            .FirstOrDefaultAsync(c => (c.InitiatorId == CurrentUser.Id && c.ReceiverId == targetUser.Id) ||
+                                      (c.InitiatorId == targetUser.Id && c.ReceiverId == CurrentUser.Id));
+
+        if (existing is not null)
+        {
+            if (existing.Status == "Rejected")
+            {
+                existing.Status = "Pending";
+                existing.InitiatorId = CurrentUser.Id;
+                existing.ReceiverId = targetUser.Id;
+                existing.CreatedAtUtc = DateTime.UtcNow;
+                existing.RespondedAtUtc = null;
+                await _db.SaveChangesAsync();
+                ChatStatusMessage = $"Zahtjev za razgovor je ponovo poslan korisniku '{targetUser.FullName}'.";
+            }
+            else if (existing.Status == "Pending")
+            {
+                ChatStatusMessage = $"Zahtjev za razgovor je već na čekanju za korisnika '{targetUser.FullName}'.";
+            }
+            else
+            {
+                ChatStatusMessage = $"Zahtjev sa korisnikom '{targetUser.FullName}' je već prihvaćen.";
+            }
+        }
+        else
+        {
+            _db.ChatConversations.Add(new ChatConversation
+            {
+                InitiatorId = CurrentUser.Id,
+                ReceiverId = targetUser.Id,
+                Status = "Pending",
+                CreatedAtUtc = DateTime.UtcNow
+            });
+            await _db.SaveChangesAsync();
+            ChatStatusMessage = $"Zahtjev za razgovor je uspješno poslan korisniku '{targetUser.FullName}'!";
+        }
+
+        SelectedChatContact = targetUser;
+        await LoadChatConversationsAsync();
+        await LoadChatMessagesAsync();
+    }
+
+    [RelayCommand]
+    private async Task AcceptChatRequestAsync(int conversationId)
+    {
+        var conv = await _db.ChatConversations.Include(c => c.Initiator).FirstOrDefaultAsync(c => c.Id == conversationId);
+        if (conv is null) return;
+
+        conv.Status = "Accepted";
+        conv.RespondedAtUtc = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        var initiator = Users.FirstOrDefault(u => u.Id == conv.InitiatorId) ?? conv.Initiator;
+        SelectedChatContact = initiator;
+        await LoadChatConversationsAsync();
+        await LoadChatMessagesAsync();
+    }
+
+    [RelayCommand]
+    private async Task RejectChatRequestAsync(int conversationId)
+    {
+        var conv = await _db.ChatConversations.FindAsync(conversationId);
+        if (conv is null) return;
+
+        conv.Status = "Rejected";
+        conv.RespondedAtUtc = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        await LoadChatConversationsAsync();
+        await CheckConversationStatusForSelectedContactAsync();
+    }
+
+    private async Task LoadChatMessagesAsync()
+    {
+        if (CurrentUser is null) return;
+
+        var participantId = SelectedChatContact?.Id;
+        if (participantId is null)
+        {
+            ChatMessages.Clear();
+            return;
+        }
+
+        var messages = await _db.SupportChatMessages
+            .Include(m => m.Sender)
+            .Where(m => (m.SenderId == CurrentUser.Id && m.RecipientId == participantId) ||
+                        (m.SenderId == participantId && m.RecipientId == CurrentUser.Id))
+            .OrderBy(m => m.CreatedAtUtc)
+            .AsNoTracking()
+            .ToListAsync();
+
+        ChatMessages.Clear();
+        foreach (var message in messages)
+        {
+            ChatMessages.Add(new ChatMessageItem
+            {
+                SenderName = message.Sender.FullName,
+                Content = message.Content,
+                CreatedAtUtc = message.CreatedAtUtc,
+                IsMine = message.SenderId == CurrentUser.Id
+            });
+        }
+
+        var unread = await _db.SupportChatMessages
+            .Where(m => m.RecipientId == CurrentUser.Id && m.SenderId == participantId && !m.IsRead)
+            .ToListAsync();
+        if (unread.Count > 0)
+        {
+            foreach (var message in unread) message.IsRead = true;
+            await _db.SaveChangesAsync();
+        }
     }
 
     [RelayCommand]
@@ -362,11 +1017,19 @@ public partial class MainWindowViewModel : ObservableObject
             return; 
         }
 
+        user.LastActiveAtUtc = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
         CurrentUser = user; 
         LoginPassword = string.Empty; 
         
+        await SyncDynamicDepartmentsAsync();
         await LoadRolesAsync();
         await LoadUsersCacheAsync();
+        await LoadAllCompanyUsersAsync();
+        await LoadChatConversationsAsync();
+        await CheckSupportOnlineStatusAsync();
+        _autoRefreshTimer.Start();
 
         if (user.CanViewAllTickets || user.CanWorkTickets || user.CanManageUsers)
         {
@@ -403,28 +1066,56 @@ public partial class MainWindowViewModel : ObservableObject
             Email = email, 
             PasswordHash = PasswordHasher.Hash(RegisterPassword), 
             Department = RegisterDepartment, 
+            PhoneNumber = RegisterPhoneNumber.Trim(),
+            JobTitle = RegisterJobTitle.Trim(),
+            PersonalIdNumber = RegisterPersonalIdNumber.Trim(),
+            ContractNumber = RegisterContractNumber.Trim(),
+            Bio = RegisterBio.Trim(),
             IsApproved = false, 
             Role = UserRole.Employee,
-            CustomRoleId = employeeRole?.Id
+            CustomRoleId = employeeRole?.Id,
+            CreatedAtUtc = DateTime.UtcNow
         });
 
         await _db.SaveChangesAsync();
-        RegisterName = RegisterEmail = RegisterPassword = string.Empty;
-        AuthMessage = "Registracija je uspješna! Sačekajte da SuperAdmin odobri vaš pristup.";
+        RegisterName = RegisterEmail = RegisterPassword = RegisterPhoneNumber = RegisterJobTitle = RegisterPersonalIdNumber = RegisterContractNumber = RegisterBio = string.Empty;
+        AuthMessage = "Registracija je uspjesna! Sacekajte da SuperAdmin odobri vas pristup.";
         CurrentPage = AppPage.Login;
     }
 
     [RelayCommand]
     private void Logout()
     {
+        if (CurrentUser is not null)
+        {
+            try
+            {
+                var u = _db.Users.Find(CurrentUser.Id);
+                if (u != null)
+                {
+                    u.LastActiveAtUtc = null;
+                    _db.SaveChanges();
+                }
+            }
+            catch { }
+        }
+
+        _autoRefreshTimer.Stop();
         CurrentUser = null; 
         SelectedTicket = null;
         SelectedEmployeeTicket = null;
         SelectedAsset = null;
         SelectedRole = null;
+        SelectedChatContact = null;
         Tickets.Clear(); 
         SelectedTicketComments.Clear();
         SelectedTicketWorkLogs.Clear();
+        ChatMessages.Clear();
+        ChatContacts.Clear();
+        AllCompanyUsers.Clear();
+        FilteredCompanyUsers.Clear();
+        IncomingChatRequests.Clear();
+        OutgoingChatRequests.Clear();
         CurrentPage = AppPage.Login;
         AuthMessage = "Uspješno ste odjavljeni.";
     }
@@ -433,6 +1124,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task ShowDashboardAsync() 
     { 
         CurrentPage = AppPage.Dashboard; 
+        await CheckSupportOnlineStatusAsync();
         await LoadTicketsAsync(); 
     }
 
@@ -441,6 +1133,7 @@ public partial class MainWindowViewModel : ObservableObject
     { 
         if (!CanManageUsers) return; 
         CurrentPage = AppPage.Users; 
+        await SyncDynamicDepartmentsAsync();
         await LoadRolesAsync();
         await LoadUsersAsync(); 
     }
@@ -450,6 +1143,7 @@ public partial class MainWindowViewModel : ObservableObject
     { 
         if (!CanViewDepartments) return; 
         CurrentPage = AppPage.Department; 
+        await SyncDynamicDepartmentsAsync();
         await LoadDepartmentOverviewAsync(); 
     }
 
@@ -466,6 +1160,7 @@ public partial class MainWindowViewModel : ObservableObject
     { 
         if (!CanManageAssets) return; 
         CurrentPage = AppPage.Assets; 
+        await SyncDynamicDepartmentsAsync();
         await LoadAssetsAsync(); 
     }
 
@@ -478,13 +1173,129 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand] 
-    private void ShowSettings() => CurrentPage = AppPage.Settings;
+    private void ShowSettings() 
+    { 
+        DetectedTimeZone = TimeZoneInfo.Local.DisplayName;
+        SystemLocalTime = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+        CurrentPage = AppPage.Settings; 
+    }
 
     [RelayCommand] 
     private async Task ShowEmployeeAsync() 
     { 
         CurrentPage = AppPage.Employee; 
+        await CheckSupportOnlineStatusAsync();
         await LoadTicketsAsync(); 
+    }
+
+    [RelayCommand]
+    private async Task ShowChatAsync()
+    {
+        CurrentPage = AppPage.Chat;
+        await CheckSupportOnlineStatusAsync();
+        await LoadAllCompanyUsersAsync();
+        await LoadChatConversationsAsync();
+        if (SelectedChatContact is null)
+            SelectedChatContact = ChatContacts.FirstOrDefault();
+        await CheckConversationStatusForSelectedContactAsync();
+        await LoadChatMessagesAsync();
+    }
+
+    [RelayCommand]
+    private async Task ShowArchiveAsync()
+    {
+        if (!CanArchiveTickets) return;
+        CurrentPage = AppPage.Archive;
+        await LoadArchiveAsync();
+    }
+
+    [RelayCommand]
+    private async Task ShowProfileAsync()
+    {
+        if (CurrentUser is null) return;
+        _previousPage = CurrentPage == AppPage.Profile ? _previousPage : CurrentPage;
+        CurrentPage = AppPage.Profile;
+
+        ProfileFullName = CurrentUser.FullName;
+        ProfileEmail = CurrentUser.Email;
+        ProfilePhoneNumber = CurrentUser.PhoneNumber;
+        ProfileJobTitle = CurrentUser.JobTitle;
+        ProfileDepartment = CurrentUser.Department;
+        ProfilePersonalIdNumber = CurrentUser.PersonalIdNumber;
+        ProfileContractNumber = CurrentUser.ContractNumber;
+        ProfileBio = CurrentUser.Bio;
+        ProfileFeedbackMessage = string.Empty;
+        ProfileJoinedDateDisplay = CurrentUser.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy");
+
+        ProfileTicketsCount = await _db.Tickets.CountAsync(t => t.CreatedByUserId == CurrentUser.Id);
+        ProfileAssetsCount = await _db.CompanyAssets.CountAsync(a => a.AssignedUserId == CurrentUser.Id);
+    }
+
+    [RelayCommand]
+    private async Task SaveProfileAsync()
+    {
+        if (CurrentUser is null) return;
+
+        if (string.IsNullOrWhiteSpace(ProfileFullName))
+        {
+            ProfileFeedbackMessage = "Ime i prezime ne mogu biti prazni.";
+            return;
+        }
+
+        var user = await _db.Users.FindAsync(CurrentUser.Id);
+        if (user is null) return;
+
+        user.FullName = ProfileFullName.Trim();
+        user.PhoneNumber = ProfilePhoneNumber?.Trim() ?? string.Empty;
+        user.JobTitle = ProfileJobTitle?.Trim() ?? string.Empty;
+        user.Department = ProfileDepartment ?? "IT";
+        user.PersonalIdNumber = ProfilePersonalIdNumber?.Trim() ?? string.Empty;
+        user.ContractNumber = ProfileContractNumber?.Trim() ?? string.Empty;
+        user.Bio = ProfileBio?.Trim() ?? string.Empty;
+
+        await _db.SaveChangesAsync();
+
+        CurrentUser.FullName = user.FullName;
+        CurrentUser.PhoneNumber = user.PhoneNumber;
+        CurrentUser.JobTitle = user.JobTitle;
+        CurrentUser.Department = user.Department;
+        CurrentUser.PersonalIdNumber = user.PersonalIdNumber;
+        CurrentUser.ContractNumber = user.ContractNumber;
+        CurrentUser.Bio = user.Bio;
+
+        OnPropertyChanged(nameof(CurrentUser));
+        ProfileFeedbackMessage = "Vas profil je uspjesno azuriran.";
+    }
+
+    [RelayCommand]
+    private async Task SendChatMessageAsync()
+    {
+        if (CurrentUser is null || string.IsNullOrWhiteSpace(ChatDraft)) return;
+
+        var recipient = SelectedChatContact;
+        if (recipient is null)
+        {
+            ChatStatusMessage = "Odaberite korisnika sa liste ili pretražite osobu kojoj šaljete poruku.";
+            return;
+        }
+
+        if (!CanChatWithSelectedUser && !CanMonitorSupportChat)
+        {
+            ChatStatusMessage = "Morate poslati zahtjev za razgovor i sačekati da bude prihvaćen prije slanja poruka.";
+            return;
+        }
+
+        _db.SupportChatMessages.Add(new SupportChatMessage
+        {
+            SenderId = CurrentUser.Id,
+            RecipientId = recipient.Id,
+            Content = ChatDraft.Trim(),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+        await _db.SaveChangesAsync();
+        ChatDraft = string.Empty;
+        ChatStatusMessage = "Poruka je poslana.";
+        await LoadChatMessagesAsync();
     }
 
     [RelayCommand]
@@ -512,6 +1323,7 @@ public partial class MainWindowViewModel : ObservableObject
             .Include(t => t.CreatedByUser)
             .Include(t => t.AssignedAgent)
             .Include(t => t.Asset)
+            .Where(t => !t.IsArchived)
             .OrderByDescending(t => t.CreatedAtUtc);
 
         if (!CanViewAllTickets) 
@@ -533,7 +1345,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach (var row in rows) Tickets.Add(row);
 
         // Stats calculation
-        var allStatsQuery = _db.Tickets.AsQueryable();
+        var allStatsQuery = _db.Tickets.Where(t => !t.IsArchived);
         if (!CanViewAllTickets)
             allStatsQuery = allStatsQuery.Where(t => t.CreatedByUserId == CurrentUser.Id);
 
@@ -648,37 +1460,26 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task AddWorkLogAsync()
+    private async Task ArchiveTicketAsync()
     {
-        if (!CanAddWorkLogs || SelectedTicket is null || CurrentUser is null || IsTicketReadOnly) 
-        { 
-            FeedbackMessage = "Nemate permisiju za unos radnih zapisa (WorkLog) ili je tiket završen."; 
-            return; 
-        }
-        if (string.IsNullOrWhiteSpace(WorkDescription)) 
-        { 
-            FeedbackMessage = "Molimo unesite opis izvršenog rada."; 
-            return; 
-        }
-        if (WorkHours <= 0)
+        if (!CanArchiveTickets || SelectedTicket is null || CurrentUser is null) return;
+        var ticket = await _db.Tickets.FindAsync(SelectedTicket.Id);
+        if (ticket is null || ticket.IsArchived) return;
+
+        ticket.IsArchived = true;
+        ticket.ArchivedAtUtc = DateTime.UtcNow;
+        ticket.Status = TicketStatus.Closed;
+        ticket.UpdatedAtUtc = DateTime.UtcNow;
+        _db.TicketComments.Add(new TicketComment
         {
-            WorkHours = 0.25m;
-        }
-
-        _db.TicketWorkLogs.Add(new TicketWorkLog 
-        { 
-            TicketId = SelectedTicket.Id, 
-            AgentId = CurrentUser.Id, 
-            Description = WorkDescription.Trim(), 
-            HoursSpent = WorkHours,
-            LoggedAtUtc = DateTime.UtcNow
+            TicketId = ticket.Id,
+            AuthorId = CurrentUser.Id,
+            Content = "Tiket je arhiviran.",
+            CreatedAtUtc = DateTime.UtcNow
         });
-
-        await _db.SaveChangesAsync(); 
-        WorkDescription = string.Empty; 
-        WorkHours = 0; 
-        FeedbackMessage = "Radni zapis (WorkLog) je uspješno evidentiran.";
-        await LoadTicketDetailsAsync(SelectedTicket.Id);
+        await _db.SaveChangesAsync();
+        FeedbackMessage = "Tiket je premješten u arhivu.";
+        await LoadTicketsAsync();
     }
 
     [RelayCommand]
@@ -770,6 +1571,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task LoadUsersAsync()
     {
+        var selectedUserId = SelectedUser?.Id;
         var users = await _db.Users
             .Include(u => u.Assets)
             .Include(u => u.CustomRole)
@@ -780,7 +1582,9 @@ public partial class MainWindowViewModel : ObservableObject
         Users.Clear(); 
         foreach (var user in users) Users.Add(user);
         FilterUsers();
-        SelectedUser ??= FilteredUsers.FirstOrDefault();
+        SelectedUser = selectedUserId is null
+            ? FilteredUsers.FirstOrDefault()
+            : FilteredUsers.FirstOrDefault(u => u.Id == selectedUserId) ?? FilteredUsers.FirstOrDefault();
         await LoadAvailableAssetsAsync();
     }
 
@@ -1043,12 +1847,13 @@ public partial class MainWindowViewModel : ObservableObject
         var role = await _db.CustomRoles.FindAsync(SelectedRole.Id);
         if (role is null) return;
 
-        if (!role.IsSystemRole && !string.IsNullOrWhiteSpace(EditRoleName))
+        // Dozvoli uređivanje naziva za sve uloge OSIM SuperAdmin
+        if (!role.Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(EditRoleName))
         {
             role.Name = EditRoleName.Trim();
         }
 
-        role.Description = EditRoleDescription.Trim();
+        role.Description = EditRoleDescription?.Trim() ?? string.Empty;
         role.CanViewAllTickets = PermCanViewAllTickets;
         role.CanClaimAndEditTickets = PermCanClaimAndEditTickets;
         role.CanAddWorkLogs = PermCanAddWorkLogs;
@@ -1061,7 +1866,7 @@ public partial class MainWindowViewModel : ObservableObject
         role.CanDeleteRecords = PermCanDeleteRecords;
 
         await _db.SaveChangesAsync();
-        FeedbackMessage = $"Permisije za ulogu '{role.Name}' su uspješno ažurirane na osnovu kvačica!";
+        FeedbackMessage = $"Permisije i podaci za ulogu '{role.Name}' su uspješno ažurirani!";
         
         // Osvježi i trenutnog korisnika ako je u toj ulozi
         if (CurrentUser?.CustomRoleId == role.Id)
@@ -1086,25 +1891,33 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (!CanManageRoles || SelectedRole is null) return;
 
-        if (SelectedRole.IsSystemRole)
+        if (SelectedRole.Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
         {
-            FeedbackMessage = "Sistemske uloge (SuperAdmin, Employee) se ne mogu obrisati.";
+            FeedbackMessage = "Uloga 'SuperAdmin' je trajno zaštićena i ne može se obrisati.";
             return;
         }
 
         var role = await _db.CustomRoles.Include(r => r.Users).FirstOrDefaultAsync(r => r.Id == SelectedRole.Id);
         if (role is null) return;
 
-        if (role.Users.Count > 0)
+        var defaultRole = await _db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "Employee" && r.Id != role.Id)
+                       ?? await _db.CustomRoles.FirstOrDefaultAsync(r => r.Id != role.Id);
+
+        var affectedCount = role.Users.Count;
+        if (affectedCount > 0)
         {
-            FeedbackMessage = $"Ulogu '{role.Name}' koristi {role.Users.Count} korisnika. Prvo im promijenite ulogu.";
-            return;
+            foreach (var user in role.Users)
+            {
+                user.CustomRoleId = defaultRole?.Id;
+                user.Role = defaultRole != null ? GetSystemRole(defaultRole, UserRole.Employee) : UserRole.Employee;
+            }
         }
 
+        var deletedName = role.Name;
         _db.CustomRoles.Remove(role);
         await _db.SaveChangesAsync();
 
-        FeedbackMessage = $"Uloga '{role.Name}' je obrisana.";
+        FeedbackMessage = $"Uloga '{deletedName}' je uspješno obrisana! {(affectedCount > 0 ? $"({affectedCount} korisnika je prebačeno u zadani profil)." : "")}";
         SelectedRole = null;
         await LoadRolesAsync();
     }
@@ -1150,16 +1963,34 @@ public partial class MainWindowViewModel : ObservableObject
         var user = await _db.Users.FindAsync(SelectedUser.Id); 
         if (user is null) return;
 
-        user.IsApproved = true; 
-        user.Role = SelectedUserRole; 
+        user.IsApproved = true;
+        user.IsActive = true;
         user.CustomRoleId = SelectedUserCustomRole?.Id;
+        user.Role = GetSystemRole(SelectedUserCustomRole, SelectedUserRole);
         user.Department = SelectedUserDepartment;
         user.PersonalIdNumber = EditPersonalIdNumber?.Trim() ?? string.Empty;
         user.ContractNumber = EditContractNumber?.Trim() ?? string.Empty;
+        user.PhoneNumber = EditPhoneNumber?.Trim() ?? string.Empty;
+        user.JobTitle = EditJobTitle?.Trim() ?? string.Empty;
+        user.Bio = EditBio?.Trim() ?? string.Empty;
 
-        await _db.SaveChangesAsync(); 
-        await LoadUsersAsync(); 
-        FeedbackMessage = $"Profil korisnika '{user.FullName}' je ažuriran (Uloga: {SelectedUserCustomRole?.Name ?? user.Role.ToString()}).";
+        var userId = user.Id;
+        var userName = user.FullName;
+        await _db.SaveChangesAsync();
+        SelectedUser = null;
+        await LoadUsersAsync();
+        SelectedUser = Users.FirstOrDefault(u => u.Id == userId);
+        FeedbackMessage = $"Pristup korisnika '{userName}' je odobren i nalog je aktivan (uloga: {SelectedUserCustomRole?.Name ?? user.Role.ToString()}).";
+    }
+
+    private static UserRole GetSystemRole(CustomRole? role, UserRole fallbackRole)
+    {
+        if (role is null) return fallbackRole;
+        if (role.CanManageUsers || role.CanManageRoles || role.Name.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase))
+            return UserRole.SuperAdmin;
+        if (role.CanViewAllTickets || role.CanClaimAndEditTickets || role.Name.Contains("agent", StringComparison.OrdinalIgnoreCase))
+            return UserRole.Agent;
+        return UserRole.Employee;
     }
 
     [RelayCommand]
@@ -1189,6 +2020,7 @@ public partial class MainWindowViewModel : ObservableObject
             _db.TicketWorkLogs.RemoveRange(_db.TicketWorkLogs.Where(w => createdTicketIds.Contains(w.TicketId)));
             _db.Tickets.RemoveRange(user.CreatedTickets);
         }
+        _db.SupportChatMessages.RemoveRange(_db.SupportChatMessages.Where(m => m.SenderId == user.Id || m.RecipientId == user.Id));
         await _db.CompanyAssets.Where(a => a.AssignedUserId == user.Id).ExecuteUpdateAsync(s => s.SetProperty(a => a.AssignedUserId, (int?)null));
         _db.Users.Remove(user); 
         await _db.SaveChangesAsync(); 

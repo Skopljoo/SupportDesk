@@ -16,9 +16,32 @@ public static class DatabaseInitializer
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN IsApproved INTEGER NOT NULL DEFAULT 1"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN PersonalIdNumber TEXT NOT NULL DEFAULT ''"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN ContractNumber TEXT NOT NULL DEFAULT ''"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN PhoneNumber TEXT NOT NULL DEFAULT ''"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN JobTitle TEXT NOT NULL DEFAULT ''"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN Bio TEXT NOT NULL DEFAULT ''"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN ProfilePicturePath TEXT NOT NULL DEFAULT ''"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN CustomRoleId INTEGER NULL"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Users ADD COLUMN LastActiveAtUtc TEXT NULL"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN AssetId INTEGER NULL"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN ImagePath TEXT NULL"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN IsArchived INTEGER NOT NULL DEFAULT 0"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Tickets ADD COLUMN ArchivedAtUtc TEXT NULL"); } catch { }
+
+        await db.Database.ExecuteSqlRawAsync(@"CREATE TABLE IF NOT EXISTS ChatConversations (
+            Id INTEGER NOT NULL CONSTRAINT PK_ChatConversations PRIMARY KEY AUTOINCREMENT,
+            InitiatorId INTEGER NOT NULL, ReceiverId INTEGER NOT NULL,
+            Status TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL, RespondedAtUtc TEXT NULL,
+            FOREIGN KEY (InitiatorId) REFERENCES Users(Id) ON DELETE RESTRICT,
+            FOREIGN KEY (ReceiverId) REFERENCES Users(Id) ON DELETE RESTRICT)");
+        await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_ChatConversations_InitiatorId_ReceiverId ON ChatConversations (InitiatorId, ReceiverId)");
+
+        await db.Database.ExecuteSqlRawAsync(@"CREATE TABLE IF NOT EXISTS SupportChatMessages (
+            Id INTEGER NOT NULL CONSTRAINT PK_SupportChatMessages PRIMARY KEY AUTOINCREMENT,
+            Content TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL, IsRead INTEGER NOT NULL,
+            SenderId INTEGER NOT NULL, RecipientId INTEGER NOT NULL,
+            FOREIGN KEY (SenderId) REFERENCES Users(Id) ON DELETE RESTRICT,
+            FOREIGN KEY (RecipientId) REFERENCES Users(Id) ON DELETE RESTRICT)");
+        await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_SupportChatMessages_SenderId_RecipientId_CreatedAtUtc ON SupportChatMessages (SenderId, RecipientId, CreatedAtUtc)");
 
         await db.Database.ExecuteSqlRawAsync(@"CREATE TABLE IF NOT EXISTS CompanyAssets (
             Id INTEGER NOT NULL CONSTRAINT PK_CompanyAssets PRIMARY KEY AUTOINCREMENT,
@@ -71,40 +94,6 @@ public static class DatabaseInitializer
                 CanDeleteRecords = false
             };
 
-            var roleJuniorAgent = new CustomRole
-            {
-                Name = "Junior Agent",
-                Description = "Početni agent za pregled tiketa i komunikaciju s korisnicima; bez evidencije sati i upravljanja opremom.",
-                IsSystemRole = false,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = true,
-                CanAddWorkLogs = false,
-                CanPostComments = true,
-                CanManageAssets = false,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = false,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
-            var roleAssetManager = new CustomRole
-            {
-                Name = "Oprema Menadžer",
-                Description = "Administrator zadužen za unos novih laptopa, evidenciju serijskih brojeva i zaduženja zaposlenika.",
-                IsSystemRole = false,
-                CanViewAllTickets = true,
-                CanClaimAndEditTickets = false,
-                CanAddWorkLogs = false,
-                CanPostComments = true,
-                CanManageAssets = true,
-                CanManageUsers = false,
-                CanViewDepartments = false,
-                CanViewReports = false,
-                CanManageRoles = false,
-                CanDeleteRecords = false
-            };
-
             var roleEmployee = new CustomRole
             {
                 Name = "Employee",
@@ -122,15 +111,65 @@ public static class DatabaseInitializer
                 CanDeleteRecords = false
             };
 
-            db.CustomRoles.AddRange(roleSuperAdmin, roleAgent, roleJuniorAgent, roleAssetManager, roleEmployee);
+            db.CustomRoles.AddRange(roleSuperAdmin, roleAgent, roleEmployee);
             await db.SaveChangesAsync();
         }
 
         var superAdminRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "SuperAdmin");
-        var itAgentRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "IT Agent");
         var employeeRole = await db.CustomRoles.FirstOrDefaultAsync(r => r.Name == "Employee");
 
-        if (await db.Users.AnyAsync()) 
+        // Očisti sve demo podatke (demo korisnike, demo tikete, demo opremu poput Lenovo/Dell mock asseta)
+        var demoUsers = await db.Users.Where(u => u.Email == "amar@firma.ba" || u.Email == "lejla@firma.ba" || u.Email == "dino@firma.ba").ToListAsync();
+        if (demoUsers.Count != 0)
+        {
+            var demoUserIds = demoUsers.Select(u => u.Id).ToList();
+            var demoTickets = await db.Tickets.Where(t => demoUserIds.Contains(t.CreatedByUserId) || (t.AssignedAgentId != null && demoUserIds.Contains(t.AssignedAgentId.Value))).ToListAsync();
+            var demoTicketIds = demoTickets.Select(t => t.Id).ToList();
+            var demoComments = await db.TicketComments.Where(c => demoTicketIds.Contains(c.TicketId) || demoUserIds.Contains(c.AuthorId)).ToListAsync();
+            var demoWorklogs = await db.TicketWorkLogs.Where(w => demoTicketIds.Contains(w.TicketId) || demoUserIds.Contains(w.AgentId)).ToListAsync();
+            var demoChatMsgs = await db.SupportChatMessages.Where(m => demoUserIds.Contains(m.SenderId) || demoUserIds.Contains(m.RecipientId)).ToListAsync();
+            var demoConversations = await db.ChatConversations.Where(c => demoUserIds.Contains(c.InitiatorId) || demoUserIds.Contains(c.ReceiverId)).ToListAsync();
+
+            db.TicketComments.RemoveRange(demoComments);
+            db.TicketWorkLogs.RemoveRange(demoWorklogs);
+            db.SupportChatMessages.RemoveRange(demoChatMsgs);
+            db.ChatConversations.RemoveRange(demoConversations);
+            db.Tickets.RemoveRange(demoTickets);
+            db.Users.RemoveRange(demoUsers);
+            await db.SaveChangesAsync();
+        }
+
+        // Ukloni nepostojeću mock opremu (Lenovo, Dell, MacBook koji su ranije bili dodani kao seed)
+        var mockAssets = await db.CompanyAssets.Where(a => a.AssetTag == "LAP-FIN-012" || a.AssetTag == "MON-FIN-044" || a.AssetTag == "LAP-IT-001" || a.AssetTag == "SRV-IT-099" || a.AssetTag == "PRN-OFF-003").ToListAsync();
+        if (mockAssets.Count != 0)
+        {
+            db.CompanyAssets.RemoveRange(mockAssets);
+            await db.SaveChangesAsync();
+        }
+
+        // Osiguraj postojanje samo jednog početnog SuperAdmin korisnika ako nema korisnika
+        if (!await db.Users.AnyAsync(u => u.Role == UserRole.SuperAdmin))
+        {
+            var superAdmin = new User
+            {
+                FullName = "Super Admin",
+                Email = "admin@firma.ba",
+                PasswordHash = PasswordHasher.Hash("Admin123!"),
+                Role = UserRole.SuperAdmin,
+                Department = "Uprava",
+                JobTitle = "Glavni Administrator",
+                PhoneNumber = "+387 61 000 000",
+                PersonalIdNumber = "0101990170001",
+                ContractNumber = "ADM-001",
+                Bio = "Sistemski administrator zadužen za upravljanje IT podrškom i korisničkim računima.",
+                IsApproved = true,
+                IsActive = true,
+                CustomRoleId = superAdminRole?.Id
+            };
+            db.Users.Add(superAdmin);
+            await db.SaveChangesAsync();
+        }
+        else
         {
             // Osiguraj da postojeći korisnici imaju mapiran CustomRoleId
             var existingUsers = await db.Users.Where(u => u.CustomRoleId == null).ToListAsync();
@@ -139,88 +178,10 @@ public static class DatabaseInitializer
                 u.CustomRoleId = u.Role switch
                 {
                     UserRole.SuperAdmin => superAdminRole?.Id,
-                    UserRole.Agent => itAgentRole?.Id,
                     _ => employeeRole?.Id
                 };
             }
-
-            if (!await db.CompanyAssets.AnyAsync())
-            {
-                var users = await db.Users.ToListAsync();
-                var emp = users.FirstOrDefault(u => u.Role == UserRole.Employee);
-                var it = users.FirstOrDefault(u => u.Role == UserRole.Agent);
-                db.CompanyAssets.AddRange(
-                    new CompanyAsset { AssetTag = "LAP-FIN-012", Name = "Lenovo ThinkPad T14 Gen 3", Department = "Finansije", AssignedUserId = emp?.Id },
-                    new CompanyAsset { AssetTag = "MON-FIN-044", Name = "Dell UltraSharp 27\" 4K", Department = "Finansije", AssignedUserId = emp?.Id },
-                    new CompanyAsset { AssetTag = "LAP-IT-001", Name = "MacBook Pro 16\" M3 Max", Department = "IT", AssignedUserId = it?.Id },
-                    new CompanyAsset { AssetTag = "SRV-IT-099", Name = "Dell PowerEdge R750 Server", Department = "IT" },
-                    new CompanyAsset { AssetTag = "PRN-OFF-003", Name = "HP LaserJet Enterprise MFP", Department = "Operacije" }
-                );
-            }
-
             await db.SaveChangesAsync();
-            return;
         }
-
-        var employee = new User { FullName = "Amar Kovacevic", Email = "amar@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Finansije", PersonalIdNumber = "1203995170012", ContractNumber = "UG-2024-089", IsApproved = true, CustomRoleId = employeeRole?.Id };
-        var agent = new User { FullName = "Lejla Hadzic", Email = "lejla@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Agent, Department = "IT", PersonalIdNumber = "0506992175023", ContractNumber = "UG-2023-014", IsApproved = true, CustomRoleId = itAgentRole?.Id };
-        var manager = new User { FullName = "Super Admin", Email = "admin@firma.ba", PasswordHash = PasswordHasher.Hash("Admin123!"), Role = UserRole.SuperAdmin, Department = "IT", PersonalIdNumber = "1811988170055", ContractNumber = "UG-2021-001", IsApproved = true, CustomRoleId = superAdminRole?.Id };
-        var pendingUser = new User { FullName = "Dino Mehmedovic", Email = "dino@firma.ba", PasswordHash = PasswordHasher.Hash("Demo123!"), Role = UserRole.Employee, Department = "Prodaja", PersonalIdNumber = "2408996170088", ContractNumber = "UG-2024-112", IsApproved = false, CustomRoleId = employeeRole?.Id };
-
-        db.Users.AddRange(employee, agent, manager, pendingUser);
-        await db.SaveChangesAsync();
-
-        var asset1 = new CompanyAsset { AssetTag = "LAP-FIN-012", Name = "Lenovo ThinkPad T14 Gen 3", Department = "Finansije", AssignedUserId = employee.Id };
-        var asset2 = new CompanyAsset { AssetTag = "MON-FIN-044", Name = "Dell UltraSharp 27\" 4K", Department = "Finansije", AssignedUserId = employee.Id };
-        var asset3 = new CompanyAsset { AssetTag = "LAP-IT-001", Name = "MacBook Pro 16\" M3 Max", Department = "IT", AssignedUserId = agent.Id };
-        var asset4 = new CompanyAsset { AssetTag = "PRN-OFF-003", Name = "HP LaserJet Enterprise MFP", Department = "Operacije" };
-        db.CompanyAssets.AddRange(asset1, asset2, asset3, asset4);
-        await db.SaveChangesAsync();
-
-        var ticket1 = new Ticket { 
-            Title = "VPN pristup ne radi", 
-            Description = "Nakon ažuriranja operativnog sistema nije moguć pristup internim servisima. Javlja se greška certifikata.", 
-            Category = "Mreža", 
-            Priority = TicketPriority.Urgent, 
-            Status = TicketStatus.Open,
-            CreatedByUserId = employee.Id,
-            AssetId = asset1.Id
-        };
-        var ticket2 = new Ticket { 
-            Title = "Instalacija PDF alata", 
-            Description = "Potreban je Adobe Acrobat Pro alat za potpisivanje ugovora i dokumenata u odjelu Finansija.", 
-            Category = "Softver", 
-            Priority = TicketPriority.Medium, 
-            Status = TicketStatus.InProgress, 
-            CreatedByUserId = employee.Id, 
-            AssignedAgentId = agent.Id,
-            AssetId = asset1.Id
-        };
-        var ticket3 = new Ticket { 
-            Title = "Zamjena tonera u printeru", 
-            Description = "Printer u prizemlju javlja da je crni toner potrošen. Zamjenski toner je u skladištu.", 
-            Category = "Hardver", 
-            Priority = TicketPriority.Low, 
-            Status = TicketStatus.Resolved, 
-            CreatedByUserId = employee.Id, 
-            AssignedAgentId = agent.Id,
-            ResolvedAtUtc = DateTime.UtcNow.AddHours(-3),
-            AssetId = asset4.Id
-        };
-
-        db.Tickets.AddRange(ticket1, ticket2, ticket3);
-        await db.SaveChangesAsync();
-
-        db.TicketComments.AddRange(
-            new TicketComment { TicketId = ticket2.Id, AuthorId = agent.Id, Content = "Zahtjev je zaprimljen. Pripremam licencu za instalaciju.", CreatedAtUtc = DateTime.UtcNow.AddHours(-2) },
-            new TicketComment { TicketId = ticket2.Id, AuthorId = employee.Id, Content = "Hvala, javi kada možemo pokrenuti instalaciju.", CreatedAtUtc = DateTime.UtcNow.AddHours(-1) }
-        );
-
-        db.TicketWorkLogs.AddRange(
-            new TicketWorkLog { TicketId = ticket2.Id, AgentId = agent.Id, Description = "Konfiguracija korisničkog naloga na Adobe Cloud portalu i dodjela licence.", HoursSpent = 0.5m, LoggedAtUtc = DateTime.UtcNow.AddHours(-1) },
-            new TicketWorkLog { TicketId = ticket3.Id, AgentId = agent.Id, Description = "Zamijenjen toner na HP LaserJet štampaču i odrađen testni ispis.", HoursSpent = 0.25m, LoggedAtUtc = DateTime.UtcNow.AddHours(-3) }
-        );
-
-        await db.SaveChangesAsync();
     }
 }

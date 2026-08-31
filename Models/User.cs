@@ -11,9 +11,13 @@ public class User
     public UserRole Role { get; set; } = UserRole.Employee;
     [Required, MaxLength(100)] public string Department { get; set; } = "Neraspoređen";
     
-    // Matični broj i Broj ugovora za profil
+    // Matični broj, Ugovor, Telefon, Pozicija i Profil
     [MaxLength(20)] public string PersonalIdNumber { get; set; } = string.Empty; // JMBG
     [MaxLength(50)] public string ContractNumber { get; set; } = string.Empty;    // Broj ugovora
+    [MaxLength(50)] public string PhoneNumber { get; set; } = string.Empty;       // Broj telefona
+    [MaxLength(100)] public string JobTitle { get; set; } = string.Empty;         // Pozicija / Naziv radnog mjesta
+    [MaxLength(500)] public string Bio { get; set; } = string.Empty;              // O meni / Kratak opis
+    [MaxLength(500)] public string ProfilePicturePath { get; set; } = string.Empty; // Putanja do profilne slike
 
     public int? CustomRoleId { get; set; }
     public CustomRole? CustomRole { get; set; }
@@ -23,8 +27,12 @@ public class User
     public string ApprovalStatus => !IsActive ? "Deaktiviran" : (IsApproved ? "Odobren" : "Čeka odobrenje");
     public string Initials => string.Join("", FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => s[0])).ToUpper();
     public string RoleName => CustomRole?.Name ?? Role.ToString();
+    public string DisplayTitle => string.IsNullOrWhiteSpace(JobTitle) ? RoleName : $"{JobTitle} ({RoleName})";
     public string DisplayNameWithDept => $"{FullName} ({Department} - {RoleName})";
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? LastActiveAtUtc { get; set; }
+    public bool IsOnline => LastActiveAtUtc.HasValue && (DateTime.UtcNow - LastActiveAtUtc.Value).TotalMinutes < 3;
+    public string OnlineStatusDisplay => IsOnline ? "Online" : (LastActiveAtUtc.HasValue ? $"Zadnji put viđen: {LastActiveAtUtc.Value.ToLocalTime():HH:mm}" : "Offline");
 
     // Granularne dinamičke permisije
     public bool CanViewAllTickets => CustomRole != null ? CustomRole.CanViewAllTickets : (Role != UserRole.Employee);

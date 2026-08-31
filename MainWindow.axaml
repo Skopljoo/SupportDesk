@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
         xmlns:vm="clr-namespace:TicketSistemApp.ViewModels"
@@ -24,21 +24,21 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="20">
-            <TextBlock Text="Interna IT podrška i upravljanje opremom." FontSize="36" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
-            <TextBlock Text="Centralizovano mjesto za prijavu problema, praćenje radnih zadataka, komunikaciju sa IT odjelom i evidenciju hardvera." FontSize="16" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Interna IT podrska i upravljanje opremom" FontSize="34" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+            <TextBlock Text="Centralizovano mjesto za prijavu problema, pracenje radnih zadataka, komunikaciju sa IT odjelom i evidenciju hardvera." FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
 
             <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,20,0,0">
               <StackPanel Spacing="10">
-                <TextBlock Text="✨ Ključne mogućnosti sistema" Foreground="White" FontWeight="SemiBold" FontSize="15"/>
-                <TextBlock Text="• Evidencija i preuzimanje tiketa s historijom rada" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                <TextBlock Text="• Granularno upravljanje ulogama i permisijama (RBAC)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                <TextBlock Text="• Unos i zaduživanje opreme (laptopi, monitori) zaposlenicima" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                <TextBlock Text="• Sigurna PBKDF2 enkripcija lozinki i Dark Mode podrška" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                <TextBlock Text="Mogucnosti sistema" Foreground="White" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="Evidencija i preuzimanje tiketa sa historijom rada" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                <TextBlock Text="Granularno upravljanje ulogama i permisijama (RBAC)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                <TextBlock Text="Evidencija i zaduzivanje opreme zaposlenicima" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                <TextBlock Text="Sigurna PBKDF2 enkripcija lozinki i Dark Mode podrska" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
               </StackPanel>
             </Border>
           </StackPanel>
 
-          <TextBlock Grid.Row="2" Text="© 2026 SupportDesk Enterprise. Sva prava zadržana." Foreground="{DynamicResource TextMutedBrush}" FontSize="12"/>
+          <TextBlock Grid.Row="2" Text="SupportDesk Enterprise. Sva prava zadrzana." Foreground="{DynamicResource TextMutedBrush}" FontSize="12"/>
         </Grid>
       </Border>
 
@@ -46,7 +46,7 @@
       <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" Padding="48">
         <StackPanel VerticalAlignment="Center" Spacing="18">
           <TextBlock Text="Prijava na sistem" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock Text="Unesite vaše pristupne podatke za ulazak u sistem." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="14"/>
+          <TextBlock Text="Unesite vase pristupne podatke za ulazak u sistem." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="14"/>
 
           <StackPanel Spacing="6" Margin="0,10,0,0">
             <TextBlock Text="Email adresa" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -55,7 +55,7 @@
 
           <StackPanel Spacing="6">
             <TextBlock Text="Lozinka" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBox Watermark="Unesite lozinku" PasswordChar="•" Text="{Binding LoginPassword}"/>
+            <TextBox Watermark="Unesite lozinku" PasswordChar="" Text="{Binding LoginPassword}"/>
           </StackPanel>
 
           <Border Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,4">
@@ -65,7 +65,7 @@
           <Button Classes="primary" Content="Prijavi se" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding LoginCommand}"/>
           
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" Margin="0,10,0,0">
-            <TextBlock Text="Nemate kreiran račun?" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+            <TextBlock Text="Nemate kreiran racun?" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
             <Button Content="Registrujte se" Background="Transparent" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="SemiBold" Padding="4,2" Command="{Binding ShowRegisterCommand}"/>
           </StackPanel>
         </StackPanel>
@@ -74,7 +74,7 @@
 
 
     <!-- ==================== 2. REGISTER STRANICA ==================== -->
-    <Grid IsVisible="{Binding IsRegisterPage}" ColumnDefinitions="*,520">
+    <Grid IsVisible="{Binding IsRegisterPage}" ColumnDefinitions="*,620">
       <Border Background="{DynamicResource SidebarBackgroundBrush}" Padding="60">
         <Grid RowDefinitions="Auto,*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -85,45 +85,74 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="18">
-            <TextBlock Text="Novi ste u kompaniji?" FontSize="34" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
-            <TextBlock Text="Registrujte se za pristup internoj podršci. Nakon registracije, SuperAdmin će odobriti vaš nalog i dodijeliti odgovarajuće ovlasti." FontSize="16" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Kreiranje novog profila" FontSize="34" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+            <TextBlock Text="Registrujte se i popunite podatke o vasem profilu, odjelu i radnom mjestu. Nakon slanja, SuperAdmin ce odobriti vas nalog." FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
 
           <TextBlock Grid.Row="2" Text="Sigurnost podataka je garantovana internim pravilnikom kompanije." Foreground="{DynamicResource TextMutedBrush}" FontSize="12"/>
         </Grid>
       </Border>
 
-      <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" Padding="48">
+      <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" Padding="38">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel VerticalAlignment="Center" Spacing="14">
-            <TextBlock Text="Kreirajte novi račun" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Popunite podatke u nastavku za slanje zahtjeva." Foreground="{DynamicResource TextSecondaryBrush}"/>
+          <StackPanel Spacing="14">
+            <TextBlock Text="Registracija novog uposlenika" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Popunite detaljne podatke za kreiranje vaseg korisnickog profila." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
 
-            <StackPanel Spacing="5">
-              <TextBlock Text="Ime i prezime" FontWeight="SemiBold" FontSize="13"/>
-              <TextBox Watermark="npr. Edin Džeko" Text="{Binding RegisterName}"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Ime i prezime" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. Edin Dzeko" Text="{Binding RegisterName}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Poslovni email" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. edin@firma.ba" Text="{Binding RegisterEmail}"/>
+              </StackPanel>
+            </Grid>
 
-            <StackPanel Spacing="5">
-              <TextBlock Text="Poslovni email" FontWeight="SemiBold" FontSize="13"/>
-              <TextBox Watermark="npr. edin@firma.ba" Text="{Binding RegisterEmail}"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Lozinka (min. 8 znakova)" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="Lozinka" PasswordChar="" Text="{Binding RegisterPassword}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Odjel / Department" FontWeight="SemiBold" FontSize="12"/>
+                <ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding RegisterDepartment}" HorizontalAlignment="Stretch"/>
+              </StackPanel>
+            </Grid>
 
-            <StackPanel Spacing="5">
-              <TextBlock Text="Lozinka (minimalno 8 znakova)" FontWeight="SemiBold" FontSize="13"/>
-              <TextBox Watermark="Lozinka" PasswordChar="•" Text="{Binding RegisterPassword}"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Broj telefona" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. +387 61 123 456" Text="{Binding RegisterPhoneNumber}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Radna pozicija / Funkcija" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. Softver inzinjer, Racunovodja" Text="{Binding RegisterJobTitle}"/>
+              </StackPanel>
+            </Grid>
 
-            <StackPanel Spacing="5">
-              <TextBlock Text="Odjel / Department" FontWeight="SemiBold" FontSize="13"/>
-              <ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding RegisterDepartment}" HorizontalAlignment="Stretch"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Maticni broj (JMBG)" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="13-cifreni JMBG" Text="{Binding RegisterPersonalIdNumber}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Broj ugovora o radu" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. UG-2024-001" Text="{Binding RegisterContractNumber}"/>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Biografija / O meni (kratak opis)" FontWeight="SemiBold" FontSize="12"/>
+              <TextBox Watermark="Kratak opis vase uloge i zaduzenja u firmi..." Text="{Binding RegisterBio}" AcceptsReturn="True" MinHeight="50" TextWrapping="Wrap"/>
             </StackPanel>
 
             <Border Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
-              <TextBlock Text="ℹ️ Nakon slanja zahtjeva, pristup je privremeno zaključan dok administrator ne odobri vaš račun." Foreground="{DynamicResource WarningFgBrush}" FontSize="12" TextWrapping="Wrap"/>
+              <TextBlock Text="Nakon slanja zahtjeva, vas nalog ce biti evidentiran i ceka odobrenje od strane SuperAdmina." Foreground="{DynamicResource WarningFgBrush}" FontSize="12" TextWrapping="Wrap"/>
             </Border>
 
-            <Button Classes="primary" Content="Pošalji zahtjev za registraciju" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding RegisterCommand}"/>
+            <Button Classes="primary" Content="Posalji zahtjev za registraciju" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding RegisterCommand}"/>
             <Button Classes="secondary" Content="Nazad na prijavu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ShowLoginCommand}"/>
           </StackPanel>
         </ScrollViewer>
@@ -148,13 +177,15 @@
 
           <!-- Navigacijski meni sa dinamičkim permisijama -->
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav-active" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav" Content="👥  Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav" Content="💻  Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav" Content="🏢  Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav" Content="📈  Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav" Content="🛡️  Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav-active" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Chat podrške" Command="{Binding ShowChatCommand}"/>
+            <Button Classes="nav" Content="Arhiva tiketa" IsVisible="{Binding CanArchiveTickets}" Command="{Binding ShowArchiveCommand}"/>
+            <Button Classes="nav" Content="Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav" Content="Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav" Content="Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav" Content="Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav" Content="Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
           <Border Grid.Row="2" Background="{DynamicResource SidebarNavHoverBrush}" CornerRadius="10" Padding="12">
@@ -166,7 +197,7 @@
                 <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
                 <TextBlock Text="{Binding CurrentUser.RoleName}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
               </StackPanel>
-              <Button Grid.Column="2" Content="🚪" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
+              <Button Grid.Column="2" Content="" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
             </Grid>
           </Border>
         </Grid>
@@ -180,10 +211,13 @@
             <TextBlock Text="Upravljajte zahtjevima korisnika, evidentirajte radno vrijeme i mijenjajte statuse." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-            <Border Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="16" Padding="14,6" VerticalAlignment="Center">
-              <TextBlock Text="🟢 Sistem aktivan" Foreground="{DynamicResource StatusResolvedFgBrush}" FontWeight="SemiBold" FontSize="12"/>
+            <Border Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="16" Padding="14,6" VerticalAlignment="Center" IsVisible="{Binding IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource StatusResolvedFgBrush}" FontWeight="SemiBold" FontSize="12"/>
             </Border>
-            <Button Classes="secondary" Content="🔄 Osvježi" Command="{Binding LoadTicketsCommand}"/>
+            <Border Background="{DynamicResource PriorityUrgentBgBrush}" CornerRadius="16" Padding="14,6" VerticalAlignment="Center" IsVisible="{Binding !IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource PriorityUrgentFgBrush}" FontWeight="SemiBold" FontSize="12"/>
+            </Border>
+            <Button Classes="secondary" Content="Osvježi" Command="{Binding LoadTicketsCommand}"/>
           </StackPanel>
         </Grid>
       </Border>
@@ -229,7 +263,7 @@
         <Border Grid.Row="1" Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16">
           <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
             <StackPanel Spacing="4">
-              <TextBlock Text="📊 Brzi uvid u performanse IT tima" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Brzi uvid u performanse IT tima" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
               <StackPanel Orientation="Horizontal" Spacing="20">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="Prosječno vrijeme rješavanja:" Foreground="{DynamicResource TextSecondaryBrush}"/>
@@ -273,7 +307,7 @@
               </Grid>
 
               <Grid Grid.Row="1" ColumnDefinitions="2*,*,Auto" ColumnSpacing="8">
-                <TextBox Watermark="🔍 Pretraži po naslovu, opisu ili kategoriji..." Text="{Binding SearchText}"/>
+                <TextBox Watermark="Pretraži po naslovu, opisu ili kategoriji..." Text="{Binding SearchText}"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}" PlaceholderText="Svi statusi" HorizontalAlignment="Stretch"/>
                 <Button Grid.Column="2" Classes="primary" Content="Traži" Command="{Binding LoadTicketsCommand}"/>
               </Grid>
@@ -321,7 +355,8 @@
 
                 <!-- Akcije za uloge sa dozvolama -->
                 <StackPanel IsVisible="{Binding CanWorkTickets}" Spacing="10">
-                  <Button Classes="primary" Content="🙋 Preuzmi ovaj tiket" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ClaimTicketCommand}" IsVisible="{Binding CanEditSelectedTicket}"/>
+                  <Button Classes="primary" Content="Preuzmi ovaj tiket" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ClaimTicketCommand}" IsVisible="{Binding CanEditSelectedTicket}"/>
+                  <Button Classes="danger" Content="Arhiviraj tiket" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ArchiveTicketCommand}" IsVisible="{Binding CanArchiveTickets}"/>
                   
                   <StackPanel Spacing="5" IsVisible="{Binding CanEditSelectedTicket}">
                     <TextBlock Text="Promjena statusa tiketa" FontWeight="SemiBold" FontSize="13"/>
@@ -331,42 +366,11 @@
                     </Grid>
                   </StackPanel>
 
-                  <!-- Evidencija rada (WorkLog) -->
-                  <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" CornerRadius="8" Padding="12" IsVisible="{Binding CanAddWorkLogs}">
-                    <StackPanel Spacing="8">
-                      <TextBlock Text="⏱️ Evidencija rada (WorkLog)" FontWeight="SemiBold" FontSize="13"/>
-                      <TextBox Watermark="Šta ste tačno uradili na rješavanju ovog problema?" Text="{Binding WorkDescription}" AcceptsReturn="True" MinHeight="50"/>
-                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                        <TextBlock Text="Utrošeno sati:" VerticalAlignment="Center" FontSize="12"/>
-                        <TextBox Grid.Column="1" Watermark="npr. 0.5" Text="{Binding WorkHours}"/>
-                        <Button Grid.Column="2" Classes="primary" Content="Dodaj zapis" Command="{Binding AddWorkLogCommand}"/>
-                      </Grid>
-                    </StackPanel>
-                  </Border>
-
-                  <StackPanel Spacing="4" IsVisible="{Binding SelectedTicketWorkLogs.Count}">
-                    <TextBlock Text="Historija radnih zapisa" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                    <ItemsControl ItemsSource="{Binding SelectedTicketWorkLogs}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,2">
-                            <Grid ColumnDefinitions="*,Auto">
-                              <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding Agent.FullName, StringFormat={}Agent: {0}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
-                              </StackPanel>
-                              <TextBlock Grid.Column="1" Text="{Binding HoursSpent, StringFormat={}{0} h}" FontWeight="Bold" Foreground="{DynamicResource AccentPrimaryBrush}" FontSize="12"/>
-                            </Grid>
-                          </Border>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
                 </StackPanel>
 
                 <!-- KOMENTARI -->
                 <StackPanel Spacing="10">
-                  <TextBlock Text="💬 Komentari i komunikacija" FontWeight="SemiBold" FontSize="14"/>
+                  <TextBlock Text="Komentari i komunikacija" FontWeight="SemiBold" FontSize="14"/>
                   
                   <ItemsControl ItemsSource="{Binding SelectedTicketComments}">
                     <ItemsControl.ItemTemplate>
@@ -375,7 +379,7 @@
                           <StackPanel Spacing="4">
                             <Grid ColumnDefinitions="*,Auto">
                               <TextBlock Text="{Binding Author.FullName}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentPrimaryBrush}"/>
-                              <TextBlock Grid.Column="1" Text="{Binding CreatedAtUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                              <TextBlock Grid.Column="1" Text="{Binding CreatedAtLocal, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
                             </Grid>
                             <TextBlock Text="{Binding Content}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap"/>
                           </StackPanel>
@@ -416,16 +420,16 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav-active" Content="👥  Korisnici i pristup" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav" Content="💻  Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav" Content="🏢  Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav" Content="📈  Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav" Content="🛡️  Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav-active" Content="Korisnici i pristup" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav" Content="Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav" Content="Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav" Content="Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav" Content="Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
         </Grid>
       </Border>
 
@@ -435,7 +439,7 @@
             <TextBlock Text="Korisnici, oprema i odobrenja pristupa" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Dodjeljujte uloge i prava pristupa zaposlenicima, verificirajte naloge i pratite opremu." Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="danger" Content="🗑️ Obriši odabranog korisnika" Command="{Binding DeleteUserCommand}" IsVisible="{Binding CanDeleteRecords}"/>
+          <Button Grid.Column="1" Classes="danger" Content="Obriši odabranog korisnika" Command="{Binding DeleteUserCommand}" IsVisible="{Binding CanDeleteRecords}"/>
         </Grid>
       </Border>
 
@@ -444,7 +448,7 @@
           <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
             <TextBlock Text="Pregled korisničkih naloga" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             
-            <TextBox Grid.Row="1" Watermark="🔍 Pretraži ime, email, odjel, ulogu, JMBG, ugovor ili opremu..." Text="{Binding UserSearchText}"/>
+            <TextBox Grid.Row="1" Watermark="Pretraži ime, email, odjel, ulogu, JMBG, ugovor ili opremu..." Text="{Binding UserSearchText}"/>
 
             <ListBox Grid.Row="2" ItemsSource="{Binding FilteredUsers}" SelectedItem="{Binding SelectedUser}">
               <ListBox.ItemTemplate>
@@ -489,6 +493,7 @@
                 <TextBlock Text="Uređivanje profila i dodjela uloge" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding SelectedUser.FullName}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <TextBlock Text="{Binding SelectedUser.Email}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                <TextBlock Text="{Binding SelectedUser.ApprovalStatus}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="SemiBold" FontSize="12"/>
               </StackPanel>
 
               <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
@@ -514,7 +519,7 @@
 
               <StackPanel Spacing="8">
                 <!-- Odabir dinamičke uloge -->
-                <TextBlock Text="🛡️ Dodijeljena uloga (RBAC)" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="Dodijeljena uloga (RBAC)" FontWeight="SemiBold" FontSize="12"/>
                 <ComboBox ItemsSource="{Binding RolesList}" SelectedItem="{Binding SelectedUserCustomRole}" HorizontalAlignment="Stretch" PlaceholderText="Odaberite ulogu">
                   <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -534,16 +539,20 @@
               </StackPanel>
 
               <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button Classes="primary" Content="💾 Sačuvaj i odobri" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SaveUserAccessCommand}"/>
+                <Button Classes="primary" Content="Odobri pristup i sačuvaj" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SaveUserAccessCommand}"/>
                 <Button Grid.Column="1" Classes="secondary" Content="Aktiviraj / Deaktiviraj" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ToggleUserActiveCommand}"/>
               </Grid>
+
+              <Border Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                <TextBlock Text="{Binding FeedbackMessage}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+              </Border>
 
               <Separator/>
 
               <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="💻 Zadužena IT oprema" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                  <Button Grid.Column="1" Classes="secondary" Content="Otvori modul opreme ➔" Padding="8,4" FontSize="11" Command="{Binding ShowAssetsCommand}"/>
+                  <TextBlock Text="Zadužena IT oprema" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                  <Button Grid.Column="1" Classes="secondary" Content="Otvori modul opreme " Padding="8,4" FontSize="11" Command="{Binding ShowAssetsCommand}"/>
                 </Grid>
                 
                 <ItemsControl ItemsSource="{Binding SelectedUserAssets}">
@@ -568,7 +577,7 @@
               <Separator/>
 
               <StackPanel Spacing="6">
-                <TextBlock Text="📋 Historija prijavljenih tiketa" FontWeight="SemiBold" FontSize="13"/>
+                <TextBlock Text="Historija prijavljenih tiketa" FontWeight="SemiBold" FontSize="13"/>
                 <TextBlock Text="{Binding SelectedUserIssueHistory}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
                 
                 <Border Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,4,0,0">
@@ -597,16 +606,16 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav" Content="👥  Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav-active" Content="💻  Oprema i resursi" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav" Content="🏢  Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav" Content="📈  Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav" Content="🛡️  Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav-active" Content="Oprema i resursi" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav" Content="Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav" Content="Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav" Content="Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
         </Grid>
       </Border>
 
@@ -617,7 +626,7 @@
             <TextBlock Text="Evidencija i zaduživanje IT opreme" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Unos novih uređaja (laptopi, monitori, printeri), evidencija serijskih brojeva i dodjela zaposlenicima." Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="secondary" Content="🔄 Osvježi listu opreme" Command="{Binding LoadAssetsCommand}"/>
+          <Button Grid.Column="1" Classes="secondary" Content="Osvježi listu opreme" Command="{Binding LoadAssetsCommand}"/>
         </Grid>
       </Border>
 
@@ -658,7 +667,7 @@
               </Grid>
 
               <Grid Grid.Row="1" ColumnDefinitions="2*,*,*" ColumnSpacing="8">
-                <TextBox Watermark="🔍 Pretraži po Asset Tag-u, nazivu ili korisniku..." Text="{Binding AssetSearchText}"/>
+                <TextBox Watermark="Pretraži po Asset Tag-u, nazivu ili korisniku..." Text="{Binding AssetSearchText}"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding AssetStatuses}" SelectedItem="{Binding SelectedAssetStatusFilter}" HorizontalAlignment="Stretch"/>
                 <ComboBox Grid.Column="2" ItemsSource="{Binding AssetDepartments}" SelectedItem="{Binding SelectedAssetDepartmentFilter}" HorizontalAlignment="Stretch"/>
               </Grid>
@@ -681,7 +690,7 @@
                 <!-- SEKCIJA 1: UNOS NOVE OPREME -->
                 <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
                   <StackPanel Spacing="12">
-                    <TextBlock Text="➕ Unos nove opreme u sistem" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Unos nove opreme u sistem" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     <TextBlock Text="Unesite npr. novi laptop, monitor ili telefon i odmah ga dodijelite korisniku ili spremite u skladište." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
 
                     <StackPanel Spacing="4">
@@ -712,7 +721,7 @@
                       </StackPanel>
                     </Grid>
 
-                    <Button Classes="primary" Content="💾 Dodaj novu opremu u sistem" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="40" Command="{Binding CreateAssetCommand}"/>
+                    <Button Classes="primary" Content="Dodaj novu opremu u sistem" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="40" Command="{Binding CreateAssetCommand}"/>
                   </StackPanel>
                 </Border>
 
@@ -733,7 +742,7 @@
                     
                     <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
-                        <TextBlock Text="👤 Status:" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="Status:" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.StatusDisplay}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
                       </Grid>
                     </Border>
@@ -753,8 +762,8 @@
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                      <Button Classes="secondary" Content="📦 Razduži u skladište" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding UnassignSelectedAssetCommand}" IsVisible="{Binding SelectedAsset.IsAssigned}"/>
-                      <Button Grid.Column="1" Classes="danger" Content="🗑️ Obriši opremu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding DeleteSelectedAssetCommand}" IsVisible="{Binding CanDeleteRecords}"/>
+                      <Button Classes="secondary" Content="Razduži u skladište" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding UnassignSelectedAssetCommand}" IsVisible="{Binding SelectedAsset.IsAssigned}"/>
+                      <Button Grid.Column="1" Classes="danger" Content="Obriši opremu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding DeleteSelectedAssetCommand}" IsVisible="{Binding CanDeleteRecords}"/>
                     </Grid>
                   </StackPanel>
                 </Border>
@@ -785,16 +794,16 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav" Content="👥  Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav" Content="💻  Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav" Content="🏢  Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav" Content="📈  Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav-active" Content="🛡️  Uloge i permisije" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav" Content="Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav" Content="Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav" Content="Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav-active" Content="Uloge i permisije" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
         </Grid>
       </Border>
 
@@ -805,7 +814,7 @@
             <TextBlock Text="Upravljanje ulogama i permisijama (RBAC)" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Definišite uloge i na kvačicu omogućite ili zabranite pristup pojedinim funkcijama sistema." Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="secondary" Content="🔄 Osvježi uloge" Command="{Binding LoadRolesCommand}"/>
+          <Button Grid.Column="1" Classes="secondary" Content="Osvježi uloge" Command="{Binding LoadRolesCommand}"/>
         </Grid>
       </Border>
 
@@ -846,7 +855,7 @@
           <!-- Forma za kreiranje nove uloge -->
           <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16">
             <StackPanel Spacing="10">
-              <TextBlock Text="➕ Kreiraj novu ulogu" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Kreiraj novu ulogu" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
               <TextBox Watermark="Naziv uloge (npr. Junior Admin, Oprema Menadžer)" Text="{Binding NewRoleName}"/>
               <TextBox Watermark="Kratak opis uloge i svrhe..." Text="{Binding NewRoleDescription}"/>
               <Button Classes="primary" Content="Kreiraj ulogu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateRoleCommand}"/>
@@ -862,7 +871,7 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
                   <TextBlock Text="Uređivanje prava pristupa za ulogu" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold"/>
-                  <TextBox Text="{Binding EditRoleName}" FontSize="18" FontWeight="Bold" IsReadOnly="{Binding SelectedRole.IsSystemRole}"/>
+                  <TextBox Text="{Binding EditRoleName}" FontSize="18" FontWeight="Bold" IsReadOnly="{Binding !SelectedRole.CanEditName}"/>
                 </StackPanel>
                 <Border Grid.Column="1" Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center">
                   <TextBlock Text="{Binding SelectedRole.RoleTypeDisplay}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="Bold" FontSize="12"/>
@@ -876,12 +885,12 @@
 
               <Separator/>
 
-              <TextBlock Text="⚙️ Granularne permisije (označite kvačicom funkcije koje ova uloga smije koristiti):" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Granularne permisije (označite kvačicom funkcije koje ova uloga smije koristiti):" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
               <!-- GRUPA 1: TIKETI I RADNI ZADACI -->
               <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="🎫 Rad sa tiketima i podrškom" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                  <TextBlock Text="Rad sa tiketima i podrškom" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
                   
                   <CheckBox IsChecked="{Binding PermCanViewAllTickets}">
                     <StackPanel Spacing="2">
@@ -916,7 +925,7 @@
               <!-- GRUPA 2: IT OPREMA -->
               <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="💻 Upravljanje IT opremom i inventarom" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                  <TextBlock Text="Upravljanje IT opremom i inventarom" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
                   
                   <CheckBox IsChecked="{Binding PermCanManageAssets}">
                     <StackPanel Spacing="2">
@@ -930,7 +939,7 @@
               <!-- GRUPA 3: ADMINISTRACIJA I ODJELI -->
               <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="🏢 Administracija, odjeli i izvještaji" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                  <TextBlock Text="Administracija, odjeli i izvještaji" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
                   
                   <CheckBox IsChecked="{Binding PermCanManageUsers}">
                     <StackPanel Spacing="2">
@@ -958,7 +967,7 @@
               <!-- GRUPA 4: SIGURNOST I BRISANJE -->
               <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="🛡️ Sigurnost i administratorska prava" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource PriorityUrgentFgBrush}"/>
+                  <TextBlock Text="Sigurnost i administratorska prava" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource PriorityUrgentFgBrush}"/>
                   
                   <CheckBox IsChecked="{Binding PermCanManageRoles}">
                     <StackPanel Spacing="2">
@@ -978,8 +987,8 @@
 
               <!-- DUGMAD ZA SPAŠAVANJE I BRISANJE -->
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,6,0,0">
-                <Button Classes="primary" Content="💾 Sačuvaj izmjene permisija za ovu ulogu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding SaveRolePermissionsCommand}"/>
-                <Button Grid.Column="1" Classes="danger" Content="🗑️ Obriši ulogu" IsVisible="{Binding !SelectedRole.IsSystemRole}" Command="{Binding DeleteRoleCommand}"/>
+                <Button Classes="primary" Content="Sačuvaj izmjene permisija za ovu ulogu" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding SaveRolePermissionsCommand}"/>
+                <Button Grid.Column="1" Classes="danger" Content="Obriši ulogu" IsVisible="{Binding SelectedRole.CanBeDeleted}" Command="{Binding DeleteRoleCommand}"/>
               </Grid>
 
               <Border Background="{DynamicResource AccentSubtleBrush}" CornerRadius="8" Padding="12" IsVisible="{Binding !!FeedbackMessage.Length}">
@@ -1004,16 +1013,16 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav" Content="👥  Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav" Content="💻  Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav-active" Content="🏢  Pregled po odjelima" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav" Content="📈  Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav" Content="🛡️  Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav" Content="Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav-active" Content="Pregled po odjelima" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav" Content="Izvještaji i statistika" IsVisible="{Binding CanViewReports}" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav" Content="Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
         </Grid>
       </Border>
 
@@ -1074,16 +1083,16 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="📊  Dashboard" Command="{Binding ShowDashboardCommand}"/>
-            <Button Classes="nav" Content="👥  Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
-            <Button Classes="nav" Content="💻  Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
-            <Button Classes="nav" Content="🏢  Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
-            <Button Classes="nav-active" Content="📈  Izvještaji i statistika" Command="{Binding ShowStatisticsCommand}"/>
-            <Button Classes="nav" Content="🛡️  Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav" Content="Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Korisnici i pristup" IsVisible="{Binding CanManageUsers}" Command="{Binding ShowUsersCommand}"/>
+            <Button Classes="nav" Content="Oprema i resursi" IsVisible="{Binding CanManageAssets}" Command="{Binding ShowAssetsCommand}"/>
+            <Button Classes="nav" Content="Pregled po odjelima" IsVisible="{Binding CanViewDepartments}" Command="{Binding ShowDepartmentCommand}"/>
+            <Button Classes="nav-active" Content="Izvještaji i statistika" Command="{Binding ShowStatisticsCommand}"/>
+            <Button Classes="nav" Content="Uloge i permisije" IsVisible="{Binding CanManageRoles}" Command="{Binding ShowRolesCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
         </Grid>
       </Border>
 
@@ -1093,7 +1102,7 @@
             <TextBlock Text="Mjesečni izvještaji i analitika IT podrške" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Učinak IT agenata, utrošeni radni sati i raspodjela prijavljenih problema po kategorijama." Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="secondary" Content="🔄 Osvježi podatke" Command="{Binding ShowStatisticsCommand}"/>
+          <Button Grid.Column="1" Classes="secondary" Content="Osvježi podatke" Command="{Binding ShowStatisticsCommand}"/>
         </Grid>
       </Border>
 
@@ -1128,7 +1137,7 @@
         <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="16">
           <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
             <Grid RowDefinitions="Auto,*" RowSpacing="12">
-              <TextBlock Text="🏆 Učinak IT agenata u tekućem mjesecu" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Učinak IT agenata u tekućem mjesecu" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
               <controls:DataGrid Grid.Row="1" ItemsSource="{Binding MonthlyAgentStats}" AutoGenerateColumns="False" IsReadOnly="True">
                 <controls:DataGrid.Columns>
@@ -1143,7 +1152,7 @@
 
           <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
             <Grid RowDefinitions="Auto,*" RowSpacing="12">
-              <TextBlock Text="📂 Raspodjela po vrstama problema" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Raspodjela po vrstama problema" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
               <ListBox Grid.Row="1" ItemsSource="{Binding CategoryStats}">
                 <ListBox.ItemTemplate>
@@ -1182,8 +1191,9 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav-active" Content="📝  Moji zahtjevi" Command="{Binding ShowEmployeeCommand}"/>
-            <Button Classes="nav" Content="⚙️  Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
+            <Button Classes="nav-active" Content="Moji zahtjevi" Command="{Binding ShowEmployeeCommand}"/>
+            <Button Classes="nav" Content="Chat s podrškom" Command="{Binding ShowChatCommand}"/>
+            <Button Classes="nav" Content="Postavke izgleda" Command="{Binding ShowSettingsCommand}"/>
           </StackPanel>
 
           <Border Grid.Row="2" Background="{DynamicResource SidebarNavHoverBrush}" CornerRadius="10" Padding="12">
@@ -1195,19 +1205,27 @@
                 <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
                 <TextBlock Text="{Binding CurrentUser.Department}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
               </StackPanel>
-              <Button Grid.Column="2" Content="🚪" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
+              <Button Grid.Column="2" Content="" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
             </Grid>
           </Border>
         </Grid>
       </Border>
 
       <Border Grid.Column="1" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource HeaderBorderBrush}" BorderThickness="0,0,0,1" Padding="28,16">
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <StackPanel>
             <TextBlock Text="Korisnički portal za prijavu problema" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Prijavite problem sa računarom, mrežom ili aplikacijama i pratite status u realnom vremenu." Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
-          <Button Grid.Column="1" Classes="secondary" Content="🔄 Osvježi listu" Command="{Binding LoadTicketsCommand}"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+            <Border Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="16" Padding="14,6" VerticalAlignment="Center" IsVisible="{Binding IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource StatusResolvedFgBrush}" FontWeight="SemiBold" FontSize="12"/>
+            </Border>
+            <Border Background="{DynamicResource PriorityUrgentBgBrush}" CornerRadius="16" Padding="14,6" VerticalAlignment="Center" IsVisible="{Binding !IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource PriorityUrgentFgBrush}" FontWeight="SemiBold" FontSize="12"/>
+            </Border>
+            <Button Classes="secondary" Content="Osvježi listu" Command="{Binding LoadTicketsCommand}"/>
+          </StackPanel>
         </Grid>
       </Border>
 
@@ -1215,7 +1233,7 @@
         <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="14">
-              <TextBlock Text="➕ Prijavite novi zahtjev" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Prijavite novi zahtjev" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
               <TextBlock Text="Opišite problem detaljno kako bi IT podrška mogla što brže intervenisati." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
 
               <StackPanel Spacing="5">
@@ -1239,7 +1257,7 @@
                 <TextBox Watermark="Opišite tačno šta se događa, kada je problem nastao i koje poruke o grešci vidite..." Text="{Binding EmployeeTicketDescription}" AcceptsReturn="True" MinHeight="140" TextWrapping="Wrap"/>
               </StackPanel>
 
-              <Button Classes="primary" Content="🚀 Pošalji tiket IT podršci" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding CreateEmployeeTicketCommand}"/>
+              <Button Classes="primary" Content="Pošalji tiket IT podršci" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="42" Command="{Binding CreateEmployeeTicketCommand}"/>
 
               <Border Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" IsVisible="{Binding !!FeedbackMessage.Length}">
                 <TextBlock Text="{Binding FeedbackMessage}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" TextWrapping="Wrap"/>
@@ -1251,7 +1269,7 @@
         <!-- DESNA KARTICA -->
         <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
           <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
-            <TextBlock Text="📋 Moji prijavljeni zahtjevi" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Moji prijavljeni zahtjevi" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
             <ListBox Grid.Row="1" ItemsSource="{Binding Tickets}" SelectedItem="{Binding SelectedEmployeeTicket}">
               <ListBox.ItemTemplate>
@@ -1263,7 +1281,7 @@
                         <TextBlock Text="{Binding Status}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="Bold" FontSize="11"/>
                       </Border>
                       <TextBlock Grid.Row="1" Text="{Binding Category, StringFormat={}Kategorija: {0}}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
-                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CreatedAtUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CreatedAtLocal, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
                     </Grid>
                   </Border>
                 </DataTemplate>
@@ -1273,7 +1291,7 @@
             <!-- Dopisivanje -->
             <Border Grid.Row="2" Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" IsVisible="{Binding SelectedEmployeeTicket, Converter={x:Static ObjectConverters.IsNotNull}}">
               <StackPanel Spacing="8">
-                <TextBlock Text="💬 Komunikacija sa IT timom" FontWeight="Bold" FontSize="13"/>
+                <TextBlock Text="Komunikacija sa IT timom" FontWeight="Bold" FontSize="13"/>
                 
                 <ItemsControl ItemsSource="{Binding SelectedTicketComments}" MaxHeight="120">
                   <ItemsControl.ItemTemplate>
@@ -1284,7 +1302,7 @@
                             <TextBlock Text="{Binding Author.FullName}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentPrimaryBrush}"/>
                             <TextBlock Text="{Binding Content}" FontSize="12" TextWrapping="Wrap"/>
                           </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{Binding CreatedAtUtc, StringFormat={}{0:HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                          <TextBlock Grid.Column="1" Text="{Binding CreatedAtLocal, StringFormat={}{0:HH:mm}}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
                         </Grid>
                       </Border>
                     </DataTemplate>
@@ -1303,7 +1321,293 @@
     </Grid>
 
 
-    <!-- ==================== 10. POSTAVKE (DARK MODE & SIGURNOST) ==================== -->
+    <!-- ==================== 10. ARHIVA TIKETA ==================== -->
+    <Grid IsVisible="{Binding IsArchivePage}" RowDefinitions="Auto,*" ColumnDefinitions="260,*">
+      <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="18">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="8" Width="34" Height="34">
+              <TextBlock Text="SD" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="SupportDesk" FontSize="20" FontWeight="Bold" Foreground="White"/>
+              <TextBlock Text="ARHIVA" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
+            <Button Classes="nav" Content="Nazad na Dashboard" Command="{Binding ShowDashboardCommand}"/>
+            <Button Classes="nav" Content="Osvježi arhivu" Command="{Binding ShowArchiveCommand}"/>
+          </StackPanel>
+          <Button Grid.Row="2" Classes="secondary" Content="Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource HeaderBorderBrush}" BorderThickness="0,0,0,1" Padding="28,16">
+        <StackPanel>
+          <TextBlock Text="Arhiva tiketa" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="SuperAdmin može pregledati arhivirane tikete i statistiku za odabrani mjesec." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Row="1" Grid.Column="1" Margin="24" RowDefinitions="Auto,*" RowSpacing="16">
+        <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid ColumnDefinitions="Auto,*,*,*" ColumnSpacing="22" VerticalAlignment="Center">
+            <StackPanel Spacing="5">
+              <TextBlock Text="Mjesec arhiviranja" FontWeight="SemiBold" FontSize="12"/>
+              <ComboBox ItemsSource="{Binding ArchiveMonths}" SelectedItem="{Binding SelectedArchiveMonth}" MinWidth="190">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="ARHIVIRANO TIKETA" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding ArchiveTicketsCount}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="3">
+              <TextBlock Text="ZAVRŠENO" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding ArchiveResolvedCount}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource StatResolvedColor}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="3">
+              <TextBlock Text="PROSJEČNO RJEŠAVANJE" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding ArchiveAverageResolutionHours, StringFormat={}{0:N1} sati}" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource StatInProgressColor}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid RowDefinitions="Auto,*" RowSpacing="12">
+            <TextBlock Text="Tiketi u odabranom mjesecu" FontSize="17" FontWeight="Bold"/>
+            <controls:DataGrid Grid.Row="1" ItemsSource="{Binding ArchivedTickets}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal">
+              <controls:DataGrid.Columns>
+                <controls:DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+                <controls:DataGridTextColumn Header="Naslov" Binding="{Binding Title}" Width="2*"/>
+                <controls:DataGridTextColumn Header="Kategorija" Binding="{Binding Category}" Width="*"/>
+                <controls:DataGridTextColumn Header="Prijavio" Binding="{Binding CreatedByUser.FullName}" Width="*"/>
+                <controls:DataGridTextColumn Header="Agent" Binding="{Binding AssignedAgent.FullName}" Width="*"/>
+                <controls:DataGridTextColumn Header="Arhiviran" Binding="{Binding ArchivedAtLocal, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="*"/>
+              </controls:DataGrid.Columns>
+            </controls:DataGrid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ==================== 11. CHAT PODRŠKE I KOMUNIKACIJA ==================== -->
+    <Grid IsVisible="{Binding IsChatPage}" RowDefinitions="Auto,*" ColumnDefinitions="260,*">
+      <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="18">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="8" Width="34" Height="34">
+              <TextBlock Text="SD" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="SupportDesk" FontSize="20" FontWeight="Bold" Foreground="White"/>
+              <TextBlock Text="KOMUNIKACIJA" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
+            <Button Classes="nav" Content="←  Nazad na radnu površinu" Command="{Binding GoBackCommand}"/>
+            <Button Classes="nav" Content="↻  Osvježi razgovor" Command="{Binding ShowChatCommand}"/>
+          </StackPanel>
+
+          <Border Grid.Row="2" Background="{DynamicResource SidebarNavHoverBrush}" CornerRadius="10" Padding="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="18" Width="36" Height="36">
+                <TextBlock Text="{Binding CurrentUser.Initials}" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="Prijavljen / Aktivan" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="11"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource HeaderBorderBrush}" BorderThickness="0,0,0,1" Padding="28,16">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="Interni Chat i Komunikacija" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Pretražite kolege, pošaljite zahtjev za razgovor i komunicirajte u realnom vremenu." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+            <Border Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="14" Padding="12,6" VerticalAlignment="Center" IsVisible="{Binding IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="12" FontWeight="SemiBold"/>
+            </Border>
+            <Border Background="{DynamicResource PriorityUrgentBgBrush}" CornerRadius="14" Padding="12,6" VerticalAlignment="Center" IsVisible="{Binding !IsSupportOnline}">
+              <TextBlock Text="{Binding SupportStatusText}" Foreground="{DynamicResource PriorityUrgentFgBrush}" FontSize="12" FontWeight="SemiBold"/>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" Grid.Column="1" Margin="24" ColumnDefinitions="320,*" ColumnSpacing="16">
+        <!-- LIJEVA KOLONA: PRETRAGA OSOBA, ZAHTJEVI I KONTAKTI -->
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+          <!-- Pretraga svih korisnika -->
+          <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Pretraga svih korisnika" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBox Watermark="Ime, odjel ili uloga..." Text="{Binding ChatSearchQuery}"/>
+              
+              <ListBox ItemsSource="{Binding FilteredCompanyUsers}" MaxHeight="140" IsVisible="{Binding !!ChatSearchQuery.Length}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,2">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" VerticalAlignment="Center">
+                        <StackPanel>
+                          <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding DisplayNameWithDept}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="primary" Content="Razgovor" Padding="8,4" FontSize="11" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SendChatRequestCommand}" CommandParameter="{Binding .}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Border>
+
+          <!-- Primljeni zahtjevi i Aktivni razgovori -->
+          <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="14">
+                <!-- Primljeni zahtjevi -->
+                <StackPanel Spacing="6" IsVisible="{Binding !!IncomingRequestsCount}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Zahtjevi na čekanju" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource PriorityUrgentFgBrush}"/>
+                    <Border Grid.Column="1" Background="{DynamicResource PriorityUrgentBgBrush}" CornerRadius="10" Padding="8,2">
+                      <TextBlock Text="{Binding IncomingRequestsCount, StringFormat={}{0} novih}" Foreground="{DynamicResource PriorityUrgentFgBrush}" FontWeight="Bold" FontSize="10"/>
+                    </Border>
+                  </Grid>
+                  
+                  <ItemsControl ItemsSource="{Binding IncomingChatRequests}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,3">
+                          <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding Initiator.DisplayNameWithDept}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                              <Button Classes="primary" Content="Prihvati" Height="30" Padding="6,2" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).AcceptChatRequestCommand}" CommandParameter="{Binding Id}"/>
+                              <Button Grid.Column="1" Classes="secondary" Content="Odbij" Height="30" Padding="6,2" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RejectChatRequestCommand}" CommandParameter="{Binding Id}"/>
+                            </Grid>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Separator Margin="0,4"/>
+                </StackPanel>
+
+                <!-- Aktivni kontakti -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Razgovori" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <ListBox ItemsSource="{Binding ChatContacts}" SelectedItem="{Binding SelectedChatContact}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,3">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="14" Width="28" Height="28">
+                              <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding Department}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                            </StackPanel>
+                            <Border Grid.Column="2" Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="4" Padding="6,2" IsVisible="{Binding IsOnline}">
+                              <TextBlock Text="Online" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="10" FontWeight="Bold"/>
+                            </Border>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+
+        <!-- DESNA KOLONA: PROZOR ZA DOPISIVANJE (INSTAGRAM / MESSENGER BUBBLES) -->
+        <Border Grid.Column="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+            <!-- Zaglavlje aktivnog sagovornika -->
+            <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="20" Width="40" Height="40">
+                  <TextBlock Text="{Binding SelectedChatContact.Initials}" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedChatContact.FullName, FallbackValue='Odaberite sagovornika'}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Text="{Binding SelectedChatContact.DisplayNameWithDept}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                </StackPanel>
+                <Border Grid.Column="2" Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="12" Padding="10,4" VerticalAlignment="Center" IsVisible="{Binding SelectedChatContact.IsOnline, FallbackValue=False}">
+                  <TextBlock Text="Na mreži (Online)" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+              </Grid>
+            </Border>
+
+            <!-- Srednji dio: Poruke u Instagram / Facebook stilu -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding ChatMessages}" Margin="6,4">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,3">
+                      <!-- 1. Moja poruka (Desno, akcentna boja) -->
+                      <Border IsVisible="{Binding IsMine}"
+                              HorizontalAlignment="Right"
+                              Background="{DynamicResource ChatBubbleMineBrush}"
+                              CornerRadius="18,18,4,18"
+                              Padding="14,9"
+                              MaxWidth="520">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="13.5" Foreground="{DynamicResource ChatBubbleMineTextBrush}"/>
+                          <TextBlock Text="{Binding TimeDisplay}" Foreground="#DBEAFE" FontSize="10" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                        </StackPanel>
+                      </Border>
+
+                      <!-- 2. Poruka sagovornika (Lijevo, meka kartica) -->
+                      <Border IsVisible="{Binding !IsMine}"
+                              HorizontalAlignment="Left"
+                              Background="{DynamicResource ChatBubbleOtherBrush}"
+                              BorderBrush="{DynamicResource ChatBubbleOtherBorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="18,18,18,4"
+                              Padding="14,9"
+                              MaxWidth="520">
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding SenderName}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                          <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="13.5" Foreground="{DynamicResource ChatBubbleOtherTextBrush}"/>
+                          <TextBlock Text="{Binding TimeDisplay}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Status i obavještenje o zahtjevu -->
+            <Border Grid.Row="2" Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ChatStatusMessage}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Classes="primary" Content="Pošalji zahtjev za razgovor" Padding="10,4" FontSize="11" IsVisible="{Binding !CanChatWithSelectedUser}" Command="{Binding SendChatRequestCommand}" CommandParameter="{Binding SelectedChatContact}"/>
+              </Grid>
+            </Border>
+
+            <!-- Donji unos za slanje poruke -->
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Watermark="Napišite poruku..." Text="{Binding ChatDraft}" AcceptsReturn="True" MinHeight="40" MaxHeight="85" Padding="12,8" TextWrapping="Wrap" IsEnabled="{Binding CanChatWithSelectedUser}"/>
+              <Button Grid.Column="1" Classes="primary" Content="Pošalji" Command="{Binding SendChatMessageCommand}" MinHeight="40" Padding="18,8" VerticalAlignment="Bottom" IsEnabled="{Binding CanChatWithSelectedUser}"/>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ==================== 12. POSTAVKE (TEMA, OSVJEŽAVANJE, VREMENSKA ZONA, LOZINKA) ==================== -->
     <Grid IsVisible="{Binding IsSettingsPage}" RowDefinitions="Auto,*" ColumnDefinitions="260,*">
       <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="18">
         <Grid RowDefinitions="Auto,*,Auto">
@@ -1315,58 +1619,297 @@
           </StackPanel>
 
           <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
-            <Button Classes="nav" Content="⬅️  Nazad" Command="{Binding GoBackCommand}"/>
+            <Button Classes="nav" Content="Nazad na radnu površinu" Command="{Binding GoBackCommand}"/>
+            <Button Classes="nav" Content="Moj profil" Command="{Binding ShowProfileCommand}"/>
           </StackPanel>
 
-          <Button Grid.Row="2" Classes="secondary" Content="🚪 Odjavi se" HorizontalAlignment="Stretch" Command="{Binding LogoutCommand}"/>
+          <Border Grid.Row="2" Background="{DynamicResource SidebarNavHoverBrush}" CornerRadius="10" Padding="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="18" Width="36" Height="36">
+                <TextBlock Text="{Binding CurrentUser.Initials}" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding CurrentUser.RoleName}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+              </StackPanel>
+              <Button Grid.Column="2" Content="" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
+            </Grid>
+          </Border>
         </Grid>
       </Border>
 
       <Border Grid.Column="1" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource HeaderBorderBrush}" BorderThickness="0,0,0,1" Padding="28,16">
-        <TextBlock Text="Postavke aplikacije i izgleda" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Postavke aplikacije" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
       </Border>
 
       <Grid Grid.Row="1" Grid.Column="1" Margin="24">
-        <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="28" MaxWidth="680" HorizontalAlignment="Left" VerticalAlignment="Top">
-          <StackPanel Spacing="22">
-            <StackPanel Spacing="10">
-              <TextBlock Text="🎨 Izgled i tema aplikacije" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-              <TextBlock Text="Prilagodite izgled aplikacije prema vašim željama ili osvjetljenju prostorije." Foreground="{DynamicResource TextSecondaryBrush}"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
+            
+            <!-- KARTICA 1: IZGLED I TEMA -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Tema aplikacije" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="Tamni nacin rada (Dark Mode)" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                      <TextBlock Text="Ukljucuje tamni kontrastni interfejs prilagodjen za rad u slabijem osvjetljenju." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsDarkMode}" OnContent="Ukljuceno" OffContent="Iskljuceno"/>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
 
-              <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+            <!-- KARTICA 2: AUTOMATSKO OSVJEŽAVANJE -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Automatsko osvjezavanje" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                   <StackPanel Spacing="2">
-                    <TextBlock Text="Tamni način rada (Dark Mode)" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Prebacuje aplikaciju u moderni noćni tamni režim rada sa smanjenim naprezanjem očiju." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                    <TextBlock Text="Interval osvjezavanja podataka" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="Vremenski interval u sekundama za automatsku sinhronizaciju tiketa i poruka." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
                   </StackPanel>
-                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsDarkMode}" OnContent="Uključeno" OffContent="Isključeno"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <NumericUpDown Value="{Binding AutoRefreshIntervalSeconds}" Minimum="2" Maximum="60" Width="100"/>
+                    <TextBlock Text="sekundi" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- KARTICA 3: VREMENSKA ZONA -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Vremenska zona" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="{Binding DetectedTimeZone, StringFormat={}Lokalna zona: {0}}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                      <TextBlock Text="Sva vremena u tiketa i chatu su automatski sinhronizovana sa vasim racunarom." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="8" Padding="12,6">
+                      <TextBlock Text="{Binding SystemLocalTime, StringFormat={}Vrijeme: {0}}" Foreground="{DynamicResource StatusResolvedFgBrush}" FontWeight="Bold" FontSize="12"/>
+                    </Border>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <!-- KARTICA 4: PROMJENA LOZINKE -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Promjena lozinke" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock Text="Sigurno azurirajte vasu pristupnu lozinku za prijavu." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Trenutna lozinka" FontWeight="SemiBold" FontSize="12"/>
+                    <TextBox PasswordChar="" Watermark="Stara lozinka" Text="{Binding ChangePasswordCurrent}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="Nova lozinka (min. 8)" FontWeight="SemiBold" FontSize="12"/>
+                    <TextBox PasswordChar="" Watermark="Nova lozinka" Text="{Binding ChangePasswordNew}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Text="Potvrda nove lozinke" FontWeight="SemiBold" FontSize="12"/>
+                    <TextBox PasswordChar="" Watermark="Ponovite lozinku" Text="{Binding ChangePasswordConfirm}"/>
+                  </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <Button Classes="primary" Content="Promijeni lozinku" Command="{Binding ChangePasswordCommand}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding ChangePasswordFeedback}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Button Classes="secondary" Content="Nazad na radnu povrsinu" Command="{Binding GoBackCommand}" HorizontalAlignment="Left" Margin="0,4,0,16"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+
+    <!-- ==================== 13. PROFIL KORISNIKA (VIEW & EDIT) ==================== -->
+    <Grid IsVisible="{Binding IsProfilePage}" RowDefinitions="Auto,*" ColumnDefinitions="260,*">
+      <!-- SIDEBAR -->
+      <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="18">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="8" Width="34" Height="34">
+              <TextBlock Text="SD" Foreground="White" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="SupportDesk" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Margin="0,32,0,0" Spacing="6">
+            <Button Classes="nav" Content="Nazad na radnu površinu" Command="{Binding GoBackCommand}"/>
+            <Button Classes="nav-active" Content="Moj profil" Command="{Binding ShowProfileCommand}"/>
+            <Button Classes="nav" Content="Postavke" Command="{Binding ShowSettingsCommand}"/>
+          </StackPanel>
+
+          <Border Grid.Row="2" Background="{DynamicResource SidebarNavHoverBrush}" CornerRadius="10" Padding="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="18" Width="36" Height="36">
+                <TextBlock Text="{Binding CurrentUser.Initials}" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentUser.FullName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding CurrentUser.RoleName}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+              </StackPanel>
+              <Button Grid.Column="2" Content="" ToolTip.Tip="Odjavi se" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Padding="6,4" Command="{Binding LogoutCommand}"/>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- TOP HEADER -->
+      <Border Grid.Column="1" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource HeaderBorderBrush}" BorderThickness="0,0,0,1" Padding="28,16">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="Korisnicki profil" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Pregled i uredjivanje vasih licnih podataka, odjela, kontakta i uloge u kompaniji." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="secondary" Content="Nazad na radnu povrsinu" Command="{Binding GoBackCommand}"/>
+        </Grid>
+      </Border>
+
+      <!-- MAIN CONTENT -->
+      <Grid Grid.Row="1" Grid.Column="1" Margin="24" ColumnDefinitions="3*,2*" ColumnSpacing="16">
+        <!-- LIJEVA KOLONA: FORMA ZA UREDJIVANJE PROFILA -->
+        <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+              <!-- Profil Avatar & Naslov -->
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" VerticalAlignment="Center">
+                <Border Background="{DynamicResource AccentPrimaryBrush}" CornerRadius="32" Width="64" Height="64">
+                  <TextBlock Text="{Binding CurrentUser.Initials}" Foreground="White" FontWeight="Bold" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                  <TextBlock Text="{Binding CurrentUser.FullName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Text="{Binding CurrentUser.Email}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
+                    <Border Background="{DynamicResource AccentSubtleBrush}" CornerRadius="4" Padding="6,2">
+                      <TextBlock Text="{Binding CurrentUser.RoleName}" Foreground="{DynamicResource AccentPrimaryBrush}" FontSize="11" FontWeight="Bold"/>
+                    </Border>
+                    <Border Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="4" Padding="6,2">
+                      <TextBlock Text="{Binding CurrentUser.Department, StringFormat={}Odjel: {0}}" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="11" FontWeight="SemiBold"/>
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+
+              <Separator/>
+
+              <TextBlock Text="Licni i poslovni podaci" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Ime i prezime" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBox Text="{Binding ProfileFullName}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="Poslovni email (fiksno)" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBox Text="{Binding ProfileEmail}" IsReadOnly="True" Opacity="0.7"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Broj telefona" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBox Watermark="npr. +387 61 123 456" Text="{Binding ProfilePhoneNumber}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="Radna pozicija / Naziv radnog mjesta" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBox Watermark="npr. Softver inzinjer, Voditelj prodaje" Text="{Binding ProfileJobTitle}"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="Odjel / Department" FontWeight="SemiBold" FontSize="12"/>
+                  <ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding ProfileDepartment}" HorizontalAlignment="Stretch"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Text="Maticni broj (JMBG)" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBox Watermark="13-cifreni JMBG" Text="{Binding ProfilePersonalIdNumber}"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Broj ugovora o radu" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="npr. UG-2024-001" Text="{Binding ProfileContractNumber}"/>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Biografija / O meni" FontWeight="SemiBold" FontSize="12"/>
+                <TextBox Watermark="Kratak opis vase uloge, odgovornosti ili napomena..." Text="{Binding ProfileBio}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <Border Background="{DynamicResource AccentSubtleBrush}" BorderBrush="{DynamicResource AccentSubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" IsVisible="{Binding !!ProfileFeedbackMessage.Length}">
+                <TextBlock Text="{Binding ProfileFeedbackMessage}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="SemiBold" FontSize="13"/>
+              </Border>
+
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Button Classes="primary" Content="Sacuvaj izmjene profila" Command="{Binding SaveProfileCommand}" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                <Button Grid.Column="1" Classes="secondary" Content="Odustani" Command="{Binding GoBackCommand}" Height="40"/>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+
+        <!-- DESNA KOLONA: STATISTIKA I STATUS RAČUNA -->
+        <StackPanel Spacing="16">
+          <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+            <StackPanel Spacing="12">
+              <TextBlock Text="Aktivnosti na sistemu" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" CornerRadius="8" Padding="12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="MOJI TIKETI" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ProfileTicketsCount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentPrimaryBrush}"/>
+                    <TextBlock Text="Prijavljeni zahtjevi" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="{DynamicResource CardBackgroundSecondaryBrush}" CornerRadius="8" Padding="12">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="ZADUZENA OPREMA" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ProfileAssetsCount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource StatResolvedColor}"/>
+                    <TextBlock Text="Uredjaji na zaduzenju" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" CornerRadius="8" Padding="12">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="CLAN SISTEMA OD" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ProfileJoinedDateDisplay}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  </StackPanel>
+                  <Border Grid.Column="1" Background="{DynamicResource StatusResolvedBgBrush}" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                    <TextBlock Text="Aktivan nalog" Foreground="{DynamicResource StatusResolvedFgBrush}" FontSize="11" FontWeight="Bold"/>
+                  </Border>
                 </Grid>
               </Border>
-
-              <TextBlock Text="{Binding SettingsMessage}" Foreground="{DynamicResource AccentPrimaryBrush}" FontWeight="SemiBold" FontSize="13"/>
             </StackPanel>
+          </Border>
 
-            <Separator/>
-
+          <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
             <StackPanel Spacing="10">
-              <TextBlock Text="🔒 Sigurnost i arhitektura sistema" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-              
-              <Border Background="{DynamicResource CardBackgroundSecondaryBrush}" CornerRadius="8" Padding="14">
-                <StackPanel Spacing="6">
-                  <TextBlock Text="• Uloge i permisije: Dinamički Role-Based Access Control (RBAC) s kvačicama" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                  <TextBlock Text="• Enkripcija lozinki: PBKDF2 sa SHA-256 i 100.000 iteracija + sol (Salt)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                  <TextBlock Text="• Baza podataka: SQLite lokalna baza (Entity Framework Core 9.0)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                  <TextBlock Text="• Evidencija opreme: Podrška za Asset Tagove, serijske brojeve i zaduženja" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                  <TextBlock Text="• Arhitektura: MVVM (CommunityToolkit.Mvvm) + Avalonia UI 11.3" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13"/>
-                </StackPanel>
-              </Border>
+              <TextBlock Text="Sigurnost i autentifikacija" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Vas nalog je zasticen PBKDF2 SHA-256 enkripcijom lozinke." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"/>
+              <Button Classes="secondary" Content="Promijeni lozinku u postavkama" Command="{Binding ShowSettingsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
             </StackPanel>
-
-            <Button Classes="primary" Content="⬅️ Vrati se na radnu površinu" Command="{Binding GoBackCommand}" HorizontalAlignment="Left"/>
-          </StackPanel>
-        </Border>
+          </Border>
+        </StackPanel>
       </Grid>
     </Grid>
 
   </Grid>
 </Window>
+
+
