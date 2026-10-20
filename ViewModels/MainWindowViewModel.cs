@@ -87,6 +87,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string[] Categories { get; } = ["Hardver", "Softver", "Mreža", "Pristup i nalozi", "Email i komunikacija", "Oprema i periferija", "Drugo"];
 
     [ObservableProperty] private AppPage currentPage = AppPage.Login;
+    private AppPage _previousPage = AppPage.Dashboard;
     [ObservableProperty] private User? currentUser;
 
     // Auth

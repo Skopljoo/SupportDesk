@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\TicketSistemApp.csproj": {}
+    "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\TicketSistemApp.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\TicketSistemApp.csproj": {
+    "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\TicketSistemApp.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\TicketSistemApp.csproj",
+        "projectUniqueName": "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\TicketSistemApp.csproj",
         "projectName": "TicketSistemApp",
-        "projectPath": "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\TicketSistemApp.csproj",
+        "projectPath": "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\TicketSistemApp.csproj",
         "packagesPath": "C:\\Users\\ALMY14062024\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\obj\\",
+        "outputPath": "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\ALMY14062024\\AppData\\Roaming\\NuGet\\NuGet.Config"

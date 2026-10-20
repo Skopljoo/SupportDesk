@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TicketSistemApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a445cbd3d1384fa3351965510c996b9663290161")]
 [assembly: System.Reflection.AssemblyProductAttribute("TicketSistemApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TicketSistemApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

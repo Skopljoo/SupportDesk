@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "7yoDkpUh55s=",
+  "dgSpecHash": "1CIF6fYNGn0=",
   "success": true,
-  "projectFilePath": "C:\\Users\\ALMY14062024\\Desktop\\Jusuf Skopljak\\SupportApp\\TicketSistemApp\\TicketSistemApp.csproj",
+  "projectFilePath": "C:\\Users\\ALMY14062024\\Documents\\GitHub\\SupportDesk\\TicketSistemApp.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ALMY14062024\\.nuget\\packages\\avalonia\\11.3.2\\avalonia.11.3.2.nupkg.sha512",
     "C:\\Users\\ALMY14062024\\.nuget\\packages\\avalonia.angle.windows.natives\\2.1.25547.20250602\\avalonia.angle.windows.natives.2.1.25547.20250602.nupkg.sha512",
